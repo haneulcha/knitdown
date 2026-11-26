@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process'
 function run(args: string): { stdout: string; exitCode: number } {
   try {
     const stdout = execSync(`npx tsx src/cli.ts ${args}`, {
-      cwd: '/Users/haneul/Projects/knitt',
+      cwd: process.cwd(),
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
     })
