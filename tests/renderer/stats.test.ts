@@ -97,3 +97,25 @@ describe('computeStats', () => {
     expect(stats.stitchCounts.k2tog).toBe(0)
   })
 })
+
+describe('bobble stats', () => {
+  it('counts bobble stitches', () => {
+    const block: Pattern = {
+      kind: 'block',
+      castOn: 3,
+      rows: [{
+        kind: 'row',
+        stitches: [
+          { kind: 'stitch', value: { kind: 'knit' } },
+          { kind: 'stitch', value: { kind: 'bobble' } },
+          { kind: 'stitch', value: { kind: 'bobble' } },
+        ],
+        side: 'RS',
+        rowNumber: 1,
+      }],
+    }
+    const stats = computeStats(block)
+    expect(stats.stitchCounts.bobble).toBe(2)
+    expect(stats.stitchCounts.knit).toBe(1)
+  })
+})

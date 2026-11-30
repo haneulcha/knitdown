@@ -239,3 +239,23 @@ describe('validateBlock', () => {
     }
   })
 })
+
+describe('bobble', () => {
+  it('bobble keeps the stitch count in a block', () => {
+    const block: Pattern = {
+      kind: 'block',
+      castOn: 5,
+      rows: [{
+        kind: 'row',
+        stitches: [
+          { kind: 'repeat', body: [{ kind: 'stitch', value: { kind: 'knit' } }], times: 2 },
+          { kind: 'stitch', value: { kind: 'bobble' } },
+          { kind: 'repeat', body: [{ kind: 'stitch', value: { kind: 'knit' } }], times: 2 },
+        ],
+        side: 'RS',
+        rowNumber: 1,
+      }],
+    }
+    expect(validateBlock(block as Pattern & { kind: 'block' })).toEqual({ ok: true, value: undefined })
+  })
+})

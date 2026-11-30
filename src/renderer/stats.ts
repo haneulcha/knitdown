@@ -1,4 +1,5 @@
 import type { Pattern, StitchKind } from '../domain/types.js'
+import { STITCH_SIGNATURES } from '../domain/signatures.js'
 
 export type PatternStats = {
   readonly totalRows: number
@@ -6,10 +7,8 @@ export type PatternStats = {
   readonly stitchCounts: Record<StitchKind, number>
 }
 
-const ALL_STITCH_KINDS: StitchKind[] = [
-  'knit', 'purl', 'yarn-over', 'k2tog', 'ssk', 'kfb', 'slip', 'cable',
-  'm1l', 'm1r', 'p2tog', 'ssp', 'sk2p', 'bind-off', 'pick-up',
-]
+// STITCH_SIGNATURES is exhaustive over every kind but cable, so new kinds can't be missed here.
+const ALL_STITCH_KINDS = [...Object.keys(STITCH_SIGNATURES), 'cable'] as StitchKind[]
 
 function emptyStitchCounts(): Record<StitchKind, number> {
   const counts = {} as Record<StitchKind, number>

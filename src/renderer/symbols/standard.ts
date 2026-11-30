@@ -134,4 +134,10 @@ export const standardSymbols: SymbolSet = {
     return bg(x, y, size) +
       `<path d="M${x + pad},${y + size - pad} L${cx},${y + pad} L${x + size - pad},${y + size - pad}" fill="none" stroke="#333" stroke-width="1.5"/>`
   },
+
+  bobble(stitch: Stitch, x: number, y: number, size: number): string {
+    const cx = x + size / 2
+    const cy = y + size / 2
+    return bg(x, y, size) + `<circle cx="${cx}" cy="${cy}" r="${size / 3}" fill="#333"/>`
+  },
 }

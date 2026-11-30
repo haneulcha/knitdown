@@ -2,7 +2,7 @@
 
 export type StitchKind =
   | 'knit' | 'purl' | 'yarn-over' | 'k2tog' | 'ssk' | 'kfb' | 'slip' | 'cable'
-  | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'bind-off' | 'pick-up'
+  | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'bind-off' | 'pick-up' | 'bobble'
 
 export type Stitch =
   | { readonly kind: Exclude<StitchKind, 'cable'> }
@@ -62,7 +62,7 @@ export type MetadataError = {
 export type Token =
   | { readonly kind: 'ROW'; readonly number?: number; readonly side: 'RS' | 'WS' }
   | { readonly kind: 'STITCH'; readonly stitch: 'k' | 'p' | 'sl' | 'bo' | 'pu'; readonly count: number }
-  | { readonly kind: 'FIXED_STITCH'; readonly stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' }
+  | { readonly kind: 'FIXED_STITCH'; readonly stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'mb' }
   | { readonly kind: 'CABLE'; readonly count: number; readonly direction: 'F' | 'B' }
   | { readonly kind: 'REPEAT_START' }
   | { readonly kind: 'REPEAT_END' }

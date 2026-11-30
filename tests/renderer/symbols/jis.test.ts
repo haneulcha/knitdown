@@ -37,10 +37,18 @@ describe('jisSymbols', () => {
   it('has a renderer for every StitchKind', () => {
     const kinds = [
       'knit', 'purl', 'yarn-over', 'k2tog', 'ssk', 'kfb', 'slip', 'cable',
-      'm1l', 'm1r', 'p2tog', 'ssp', 'sk2p', 'bind-off', 'pick-up',
+      'm1l', 'm1r', 'p2tog', 'ssp', 'sk2p', 'bind-off', 'pick-up', 'bobble',
     ] as const
     for (const kind of kinds) {
       expect(typeof jisSymbols[kind]).toBe('function')
     }
+  })
+})
+
+describe('jisSymbols bobble', () => {
+  it('renders bobble as a ring with an inner dot, distinct from yarn-over', () => {
+    const svg = jisSymbols.bobble({ kind: 'bobble' }, 0, 0, 16)
+    expect((svg.match(/<circle/g) ?? []).length).toBe(2)
+    expect(svg).not.toBe(jisSymbols['yarn-over']({ kind: 'yarn-over' }, 0, 0, 16))
   })
 })

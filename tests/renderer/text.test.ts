@@ -237,3 +237,24 @@ describe('prose style', () => {
     expect(renderText(row, 'ko', 'short')).toBe('Row 1 (RS): 겉뜨기 4코')
   })
 })
+
+describe('bobble rendering', () => {
+  const row: Pattern = {
+    kind: 'row',
+    stitches: [{ kind: 'stitch', value: { kind: 'bobble' } }],
+    side: 'RS',
+    rowNumber: 1,
+  }
+
+  it('renders bobble in Korean', () => {
+    expect(renderText(row, 'ko')).toBe('Row 1 (RS): 방울뜨기')
+  })
+
+  it('renders bobble as MB in short English', () => {
+    expect(renderText(row, 'en')).toBe('Row 1 (RS): MB')
+  })
+
+  it('renders bobble in English prose', () => {
+    expect(renderText(row, 'en', 'prose')).toBe('Row 1 (RS): make bobble')
+  })
+})

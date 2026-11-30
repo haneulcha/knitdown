@@ -56,10 +56,19 @@ describe('standardSymbols', () => {
   it('has a renderer for every StitchKind', () => {
     const kinds = [
       'knit', 'purl', 'yarn-over', 'k2tog', 'ssk', 'kfb', 'slip', 'cable',
-      'm1l', 'm1r', 'p2tog', 'ssp', 'sk2p', 'bind-off', 'pick-up',
+      'm1l', 'm1r', 'p2tog', 'ssp', 'sk2p', 'bind-off', 'pick-up', 'bobble',
     ] as const
     for (const kind of kinds) {
       expect(typeof standardSymbols[kind]).toBe('function')
     }
+  })
+})
+
+describe('standardSymbols bobble', () => {
+  it('renders bobble as a larger filled circle than purl', () => {
+    const svg = standardSymbols.bobble({ kind: 'bobble' }, 0, 0, 16)
+    expect(svg).toContain('<circle')
+    expect(svg).toContain('fill="#333"')
+    expect(svg).not.toBe(standardSymbols.purl({ kind: 'purl' }, 0, 0, 16))
   })
 })

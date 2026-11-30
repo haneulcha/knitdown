@@ -173,3 +173,12 @@ describe('new stitch tokens', () => {
     expect(result.value[2]).toEqual({ kind: 'STITCH', stitch: 'p', count: 1 })
   })
 })
+
+describe('bobble', () => {
+  it('tokenizes MB as a fixed stitch', () => {
+    const result = tokenize('MB')
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value).toEqual([{ kind: 'FIXED_STITCH', stitch: 'mb' }, { kind: 'EOF' }])
+  })
+})

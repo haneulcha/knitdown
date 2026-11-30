@@ -210,3 +210,15 @@ Row 1 (RS): *k2, p2* x5`
     expect(result.value.metadata).toBeUndefined()
   })
 })
+
+describe('bobble', () => {
+  it('parses MB as a bobble stitch', () => {
+    const result = parse('Row 1 (RS): k2, MB, k2')
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    if (result.value.kind !== 'block') return
+    const row = result.value.rows[0]!
+    if (row.kind !== 'row') return
+    expect(row.stitches[1]).toEqual({ kind: 'stitch', value: { kind: 'bobble' } })
+  })
+})

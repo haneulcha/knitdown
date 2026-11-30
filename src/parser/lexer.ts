@@ -172,6 +172,13 @@ export function tokenize(input: string): Result<Token[], LexerError> {
       continue
     }
 
+    // MB (bobble)
+    if (input.slice(pos).startsWith('MB')) {
+      tokens.push({ kind: 'FIXED_STITCH', stitch: 'mb' })
+      pos += 2
+      continue
+    }
+
     // pu (pick-up) — before p
     const puMatch = input.slice(pos).match(/^pu(\d*)/)
     if (puMatch) {

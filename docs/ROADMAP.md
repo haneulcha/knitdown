@@ -26,7 +26,7 @@
 
 ### 코어 개선
 - [x] Cast-on 지정 — 메타데이터 헤더 `cast-on: 20`으로 구현 (인라인 `CO 20` 구문은 미구현)
-- [ ] 더 많은 스티치 종류 — m1l/m1r, p2tog, ssp, sk2p, bind off, pick up 완료 / bobble 미구현
+- [x] 더 많은 스티치 종류 — m1l/m1r, p2tog, ssp, sk2p, bind off, pick up, bobble (`MB`)
 - [x] 에러 메시지 한국어 지원 및 위치 정보 개선
 - [x] 패턴 파일 포맷 정의 (`.knit` 확장자, 메타데이터 헤더)
 

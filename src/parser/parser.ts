@@ -37,7 +37,7 @@ function mapStitchKind(stitch: 'k' | 'p' | 'sl' | 'bo' | 'pu'): Stitch {
   }
 }
 
-function mapFixedStitch(stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p'): Stitch {
+function mapFixedStitch(stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'mb'): Stitch {
   switch (stitch) {
     case 'yo': return { kind: 'yarn-over' }
     case 'k2tog': return { kind: 'k2tog' }
@@ -48,6 +48,7 @@ function mapFixedStitch(stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' |
     case 'p2tog': return { kind: 'p2tog' }
     case 'ssp': return { kind: 'ssp' }
     case 'sk2p': return { kind: 'sk2p' }
+    case 'mb': return { kind: 'bobble' }
   }
 }
 

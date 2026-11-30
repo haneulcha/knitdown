@@ -19,7 +19,7 @@
 
 ```
 src/
-  domain/types.ts         — AST 타입 (StitchKind 15종, Stitch, Pattern, Token, Error 타입, PatternMetadata)
+  domain/types.ts         — AST 타입 (StitchKind 16종, Stitch, Pattern, Token, Error 타입, PatternMetadata)
   domain/signatures.ts    — 스티치별 코 수 변화 (consumes/produces/delta)
   parser/lexer.ts         — 토크나이저: string → Token[]
   parser/parser.ts        — Recursive descent parser: Token[] → AST
@@ -33,7 +33,7 @@ src/
   renderer/symbols/       — 기호 스타일 시스템 (standard, jis)
   cli.ts                  — CLI 진입점 (validate, render, stats, help)
   index.ts                — Public API barrel export
-tests/                    — Vitest 테스트 (156개)
+tests/                    — Vitest 테스트 (166개)
 examples/                 — 예제 .knit 파일
 demo.ts                   — 전체 파이프라인 데모
 run.ts                    — 간단한 파일 실행 스크립트

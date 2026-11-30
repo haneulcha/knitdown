@@ -15,6 +15,7 @@ export const STITCH_SIGNATURES: Record<Exclude<StitchKind, 'cable'>, StitchSigna
   sk2p:        { consumes: 3, produces: 1, delta: -2 },
   'bind-off':  { consumes: 1, produces: 0, delta: -1 },
   'pick-up':   { consumes: 0, produces: 1, delta: 1 },
+  bobble:      { consumes: 1, produces: 1, delta: 0 },
 }
 
 export function getSignature(stitch: Stitch): StitchSignature {

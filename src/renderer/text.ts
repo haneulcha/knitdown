@@ -19,6 +19,7 @@ function stitchNameKo(stitch: Stitch): string {
     case 'sk2p': return '중앙 줄이기'
     case 'bind-off': return '코 마무리'
     case 'pick-up': return '코 줍기'
+    case 'bobble': return '방울뜨기'
   }
 }
 
@@ -39,6 +40,7 @@ function stitchAbbrEn(stitch: Stitch): string {
     case 'sk2p': return 'sk2p'
     case 'bind-off': return 'bo'
     case 'pick-up': return 'pu'
+    case 'bobble': return 'MB'
   }
 }
 
@@ -107,6 +109,7 @@ function stitchNameProseEn(stitch: Stitch): string {
     case 'sk2p': return 'slip 1, k2tog, pass slipped stitch over'
     case 'bind-off': return 'bind off'
     case 'pick-up': return 'pick up'
+    case 'bobble': return 'make bobble'
   }
 }
 

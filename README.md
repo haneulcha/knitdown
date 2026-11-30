@@ -137,6 +137,7 @@ Row 2 (WS): *p2, k2* x5
 | `sk2p` | 중앙 줄이기 (3코→1코) | -2 |
 | `bo` / `boN` | 코 마무리 | -1 |
 | `pu` / `puN` | 코 줍기 | +1 |
+| `MB` | 방울뜨기 | ±0 |
 
 ### 반복
 
@@ -166,7 +167,7 @@ Row 2 (WS): (안뜨기 2코, 겉뜨기 2코) × 5회
 ## 개발
 
 ```bash
-npm test          # 테스트 실행 (154개)
+npm test          # 테스트 실행 (166개)
 npm run build     # TypeScript 컴파일
 npx tsx demo.ts   # 데모 실행
 ```

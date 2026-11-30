@@ -206,4 +206,16 @@ export const jisSymbols: SymbolSet = {
       `<path d="M${x + pad},${y + s - pad} L${cx},${y + pad} L${x + s - pad},${y + s - pad}" fill="none" stroke="#333" stroke-width="1.5"/>`
     )
   },
+
+  bobble(_stitch: Stitch, x: number, y: number, size: number): string {
+    const s = size
+    const cx = x + s / 2
+    const cy = y + s / 2
+    // Ring with inner dot — the dot distinguishes it from yarn-over
+    return (
+      bg(x, y, s) +
+      `<circle cx="${cx}" cy="${cy}" r="${s / 3}" fill="none" stroke="#333" stroke-width="1.5"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="1.5" fill="#333"/>`
+    )
+  },
 }

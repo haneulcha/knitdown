@@ -60,3 +60,9 @@ describe('new stitch signatures', () => {
     expect(STITCH_SIGNATURES['pick-up']).toEqual({ consumes: 0, produces: 1, delta: 1 })
   })
 })
+
+describe('bobble signature', () => {
+  it('bobble keeps the stitch count', () => {
+    expect(STITCH_SIGNATURES.bobble).toEqual({ consumes: 1, produces: 1, delta: 0 })
+  })
+})
