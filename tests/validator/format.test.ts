@@ -16,11 +16,11 @@ describe('formatValidationError', () => {
   })
   it('formats count-mismatch in Korean', () => {
     const e: ValidationError = { kind: 'count-mismatch', expected: 20, actual: 18, row: 1 }
-    expect(formatValidationError(e, 'ko')).toBe('1단: 20코를 예상했지만 18코입니다')
+    expect(formatValidationError(e, 'ko')).toBe('1단: 20코 중 18코만 떴습니다 (2코 남음)')
   })
   it('formats count-mismatch in English', () => {
     const e: ValidationError = { kind: 'count-mismatch', expected: 20, actual: 18, row: 1 }
-    expect(formatValidationError(e, 'en')).toBe('Row 1: expected 20 stitches but got 18')
+    expect(formatValidationError(e, 'en')).toBe('Row 1: worked 18 of 20 stitches (2 left unworked)')
   })
   it('formats unbalanced-shaping in Korean', () => {
     const e: ValidationError = { kind: 'unbalanced-shaping', delta: 2, row: 3 }
@@ -39,7 +39,7 @@ describe('formatValidationErrors', () => {
       { kind: 'count-mismatch', expected: 10, actual: 8, row: 2 },
     ]
     expect(formatValidationErrors(errors, 'en')).toBe(
-      'Row 1, position 0: needs 2 stitches but only 1 available\nRow 2: expected 10 stitches but got 8'
+      'Row 1, position 0: needs 2 stitches but only 1 available\nRow 2: worked 8 of 10 stitches (2 left unworked)'
     )
   })
 })

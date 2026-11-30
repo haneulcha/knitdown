@@ -10,8 +10,8 @@ export function formatValidationError(error: ValidationError, locale: Locale): s
         : `Row ${error.location.row}, position ${error.location.position}: needs ${error.needed} stitches but only ${error.available} available`
     case 'count-mismatch':
       return locale === 'ko'
-        ? `${error.row}단: ${error.expected}코를 예상했지만 ${error.actual}코입니다`
-        : `Row ${error.row}: expected ${error.expected} stitches but got ${error.actual}`
+        ? `${error.row}단: ${error.expected}코 중 ${error.actual}코만 떴습니다 (${error.expected - error.actual}코 남음)`
+        : `Row ${error.row}: worked ${error.actual} of ${error.expected} stitches (${error.expected - error.actual} left unworked)`
     case 'unbalanced-shaping':
       return locale === 'ko'
         ? `${error.row}단: 코 수가 ${error.delta}만큼 변합니다 (증감 불균형)`

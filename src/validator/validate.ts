@@ -60,10 +60,10 @@ function validatePatternRow(
   }
 }
 
-export function validateRow(
+function workRow(
   row: Pattern & { kind: 'row' },
   initialCount: number,
-): Result<number, ValidationError> {
+): Result<ValidationState, ValidationError> {
   let state: ValidationState = { remaining: initialCount, output: 0, rowNumber: row.rowNumber ?? 0 }
 
   for (let i = 0; i < row.stitches.length; i++) {
@@ -72,16 +72,26 @@ export function validateRow(
     state = result.value
   }
 
-  if (state.remaining > 0) {
-    return err({
-      kind: 'count-mismatch',
-      expected: initialCount,
-      actual: initialCount - state.remaining,
-      row: state.rowNumber,
-    })
-  }
+  return ok(state)
+}
 
-  return ok(state.output)
+function unworkedError(state: ValidationState, initialCount: number): ValidationError {
+  return {
+    kind: 'count-mismatch',
+    expected: initialCount,
+    actual: initialCount - state.remaining,
+    row: state.rowNumber,
+  }
+}
+
+export function validateRow(
+  row: Pattern & { kind: 'row' },
+  initialCount: number,
+): Result<number, ValidationError> {
+  const result = workRow(row, initialCount)
+  if (!result.ok) return result
+  if (result.value.remaining > 0) return err(unworkedError(result.value, initialCount))
+  return ok(result.value.output)
 }
 
 export function validateBlock(
@@ -92,13 +102,15 @@ export function validateBlock(
 
   for (const row of block.rows) {
     if (row.kind !== 'row') continue
-    const typedRow = row as Pattern & { kind: 'row' }
-    const result = validateRow(typedRow, currentCount)
-    if (result.ok) {
-      currentCount = result.value
-    } else {
+    const result = workRow(row as Pattern & { kind: 'row' }, currentCount)
+    if (!result.ok) {
       errors.push(result.error)
+      continue
     }
+    const { remaining, output } = result.value
+    if (remaining > 0) errors.push(unworkedError(result.value, currentCount))
+    // Unworked stitches stay on the needle, so the next row starts with all of them.
+    currentCount = output + remaining
   }
 
   return errors.length > 0 ? err(errors) : ok(undefined)

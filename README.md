@@ -168,7 +168,7 @@ Row 2 (WS): (안뜨기 2코, 겉뜨기 2코) × 5회
 ## 개발
 
 ```bash
-npm test          # 테스트 실행 (184개)
+npm test          # 테스트 실행 (186개)
 npm run build     # TypeScript 컴파일
 npx tsx demo.ts   # 데모 실행
 ```

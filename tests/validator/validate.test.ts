@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { validateStitch, validateRow, validateBlock } from '../../src/validator/validate.js'
+import { parse } from '../../src/parser/parser.js'
 import type { Stitch, Pattern } from '../../src/domain/types.js'
 
 describe('validateStitch', () => {
@@ -154,6 +155,28 @@ describe('validateRow leftover stitches', () => {
     expect(validateRow(row, 4)).toEqual({
       ok: false,
       error: { kind: 'count-mismatch', expected: 4, actual: 2, row: 3 },
+    })
+  })
+})
+
+describe('validateBlock after a short row', () => {
+  const validate = (src: string) => {
+    const r = parse(src)
+    if (!r.ok || r.value.kind !== 'block') return expect.unreachable('parse failed')
+    return validateBlock(r.value)
+  }
+
+  it('carries the stitches actually on the needle into the next row', () => {
+    expect(validate('CO 6\nRow 1 (RS): bo2\nRow 2 (WS): p4')).toEqual({
+      ok: false,
+      error: [{ kind: 'count-mismatch', expected: 6, actual: 2, row: 1 }],
+    })
+  })
+
+  it('counts increases made before the row stopped short', () => {
+    expect(validate('CO 4\nRow 1 (RS): k1, yo, k1\nRow 2 (WS): p5')).toEqual({
+      ok: false,
+      error: [{ kind: 'count-mismatch', expected: 4, actual: 2, row: 1 }],
     })
   })
 })
