@@ -15,25 +15,25 @@
 
 ---
 
-## Phase 1: 도안 변환기
+## Phase 1: 도안 변환기 (대부분 완료)
 
 기존 코어 엔진 위에 다양한 출력 포맷을 추가하여, 하나의 패턴을 여러 스타일로 변환할 수 있게 한다.
 
 ### 렌더러 확장
-- [ ] 줄글 렌더러 — 자연어 서술형 ("1단: 겉뜨기 2코, 안뜨기 2코를 5번 반복합니다")
-- [ ] 일본식 도안 렌더러 — JIS 기호 기반 차트 (×, -, ○ 등 표준 기호)
-- [ ] 국제 표준 기호 차트 — Craft Yarn Council 스타일 심볼
+- [x] 줄글 렌더러 — 자연어 서술형 ("1단: 겉뜨기 2코, 안뜨기 2코를 5번 반복합니다")
+- [x] 일본식 도안 렌더러 — JIS 기호 기반 차트 (×, -, ○ 등 표준 기호)
+- [x] 국제 표준 기호 차트 — Craft Yarn Council 스타일 심볼
 
 ### 코어 개선
-- [ ] Cast-on 구문 추가 (`Cast on 20:` 또는 `CO 20`)
-- [ ] 더 많은 스티치 종류 (bind off, pick up, bobble 등)
-- [ ] 에러 메시지 한국어 지원 및 위치 정보 개선
-- [ ] 패턴 파일 포맷 정의 (`.knit` 확장자, 메타데이터 헤더)
+- [x] Cast-on 지정 — 메타데이터 헤더 `cast-on: 20`으로 구현 (인라인 `CO 20` 구문은 미구현)
+- [ ] 더 많은 스티치 종류 — m1l/m1r, p2tog, ssp, sk2p, bind off, pick up 완료 / bobble 미구현
+- [x] 에러 메시지 한국어 지원 및 위치 정보 개선
+- [x] 패턴 파일 포맷 정의 (`.knit` 확장자, 메타데이터 헤더)
 
 ### CLI
-- [ ] `knitt validate <file>` — 패턴 검증
-- [ ] `knitt render <file> --format chart|text|prose|jis` — 포맷 변환
-- [ ] `knitt stats <file>` — 통계 출력
+- [x] `knitt validate <file>` — 패턴 검증
+- [x] `knitt render <file> --format chart|text|prose|jis` — 포맷 변환
+- [x] `knitt stats <file>` — 통계 출력
 
 ---
 
