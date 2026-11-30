@@ -72,6 +72,15 @@ export function validateRow(
     state = result.value
   }
 
+  if (state.remaining > 0) {
+    return err({
+      kind: 'count-mismatch',
+      expected: initialCount,
+      actual: initialCount - state.remaining,
+      row: state.rowNumber,
+    })
+  }
+
   return ok(state.output)
 }
 

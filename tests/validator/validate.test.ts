@@ -148,6 +148,16 @@ describe('validateRow', () => {
   })
 })
 
+describe('validateRow leftover stitches', () => {
+  it('fails when the row leaves stitches unworked on the left needle', () => {
+    const row = { kind: 'row', stitches: [{ kind: 'repeat', body: [{ kind: 'stitch', value: { kind: 'knit' } }], times: 2 }], side: 'RS', rowNumber: 3 } as const
+    expect(validateRow(row, 4)).toEqual({
+      ok: false,
+      error: { kind: 'count-mismatch', expected: 4, actual: 2, row: 3 },
+    })
+  })
+})
+
 describe('validateBlock', () => {
   const s = (kind: Stitch['kind']): Pattern => ({
     kind: 'stitch',

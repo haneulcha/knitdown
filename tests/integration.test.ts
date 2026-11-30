@@ -63,7 +63,7 @@ Row 2 (WS): *p2, k2* x5`
 
   it('validates new stitch types correctly', () => {
     const input = `---
-cast-on: 6
+cast-on: 4
 ---
 Row 1 (RS): k1, m1l, k2, m1r, k1`
     const parseResult = parse(input)
