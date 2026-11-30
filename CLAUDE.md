@@ -64,7 +64,6 @@ npx tsx src/cli.ts help
 
 ## 알려진 제약
 
-- `validateStitch` (public API)와 `validateRow` (internal)가 다른 카운팅 모델 사용
 - SVG 차트는 가장 긴 단 기준으로 폭을 잡고 모든 단을 왼쪽 정렬 — "no stitch" 칸으로 실제 편물 모양을 그리지는 않음
 - JIS 기호 세트에서 m1l/m1r은 동일 기호 사용 (JIS 관례)
 

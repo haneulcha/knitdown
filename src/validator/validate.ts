@@ -3,8 +3,11 @@ import type { Result } from './result.js'
 import { ok, err } from './result.js'
 import { getSignature } from '../domain/signatures.js'
 
+// remaining: stitches left on left needle (decreases by consumes)
+// output: stitches produced on right needle (increases by produces)
 export type ValidationState = {
-  readonly currentCount: number
+  readonly remaining: number
+  readonly output: number
   readonly rowNumber: number
 }
 
@@ -15,52 +18,30 @@ export function validateStitch(
 ): Result<ValidationState, ValidationError> {
   const sig = getSignature(stitch)
 
-  if (sig.consumes > state.currentCount) {
+  if (sig.consumes > state.remaining) {
     return err({
       kind: 'insufficient-stitches',
       needed: sig.consumes,
-      available: state.currentCount,
+      available: state.remaining,
       location: { row: state.rowNumber, position },
     })
   }
 
   return ok({
-    currentCount: state.currentCount + sig.delta,
+    remaining: state.remaining - sig.consumes,
+    output: state.output + sig.produces,
     rowNumber: state.rowNumber,
   })
 }
 
-// Internal state for row-level validation
-// remaining: stitches left on left needle (decreases by consumes)
-// output: stitches produced on right needle (increases by produces)
-type RowState = {
-  readonly remaining: number
-  readonly output: number
-  readonly rowNumber: number
-}
-
 function validatePatternRow(
   pattern: Pattern,
-  state: RowState,
+  state: ValidationState,
   position: number,
-): Result<RowState, ValidationError> {
+): Result<ValidationState, ValidationError> {
   switch (pattern.kind) {
-    case 'stitch': {
-      const sig = getSignature(pattern.value)
-      if (sig.consumes > state.remaining) {
-        return err({
-          kind: 'insufficient-stitches',
-          needed: sig.consumes,
-          available: state.remaining,
-          location: { row: state.rowNumber, position },
-        })
-      }
-      return ok({
-        remaining: state.remaining - sig.consumes,
-        output: state.output + sig.produces,
-        rowNumber: state.rowNumber,
-      })
-    }
+    case 'stitch':
+      return validateStitch(pattern.value, state, position)
 
     case 'repeat': {
       let current = state
@@ -83,7 +64,7 @@ export function validateRow(
   row: Pattern & { kind: 'row' },
   initialCount: number,
 ): Result<number, ValidationError> {
-  let state: RowState = { remaining: initialCount, output: 0, rowNumber: row.rowNumber ?? 0 }
+  let state: ValidationState = { remaining: initialCount, output: 0, rowNumber: row.rowNumber ?? 0 }
 
   for (let i = 0; i < row.stitches.length; i++) {
     const result = validatePatternRow(row.stitches[i]!, state, i)

@@ -5,25 +5,25 @@ import type { Stitch, Pattern } from '../../src/domain/types.js'
 describe('validateStitch', () => {
   it('knit with enough stitches succeeds', () => {
     const stitch: Stitch = { kind: 'knit' }
-    const result = validateStitch(stitch, { currentCount: 10, rowNumber: 1 }, 0)
-    expect(result).toEqual({ ok: true, value: { currentCount: 10, rowNumber: 1 } })
+    const result = validateStitch(stitch, { remaining: 10, output: 0, rowNumber: 1 }, 0)
+    expect(result).toEqual({ ok: true, value: { remaining: 9, output: 1, rowNumber: 1 } })
   })
 
   it('k2tog with enough stitches succeeds (consumes 2, produces 1)', () => {
     const stitch: Stitch = { kind: 'k2tog' }
-    const result = validateStitch(stitch, { currentCount: 10, rowNumber: 1 }, 0)
-    expect(result).toEqual({ ok: true, value: { currentCount: 9, rowNumber: 1 } })
+    const result = validateStitch(stitch, { remaining: 10, output: 0, rowNumber: 1 }, 0)
+    expect(result).toEqual({ ok: true, value: { remaining: 8, output: 1, rowNumber: 1 } })
   })
 
   it('yarn-over always succeeds (consumes 0)', () => {
     const stitch: Stitch = { kind: 'yarn-over' }
-    const result = validateStitch(stitch, { currentCount: 0, rowNumber: 1 }, 0)
-    expect(result).toEqual({ ok: true, value: { currentCount: 1, rowNumber: 1 } })
+    const result = validateStitch(stitch, { remaining: 0, output: 0, rowNumber: 1 }, 0)
+    expect(result).toEqual({ ok: true, value: { remaining: 0, output: 1, rowNumber: 1 } })
   })
 
   it('k2tog with only 1 stitch fails', () => {
     const stitch: Stitch = { kind: 'k2tog' }
-    const result = validateStitch(stitch, { currentCount: 1, rowNumber: 1 }, 3)
+    const result = validateStitch(stitch, { remaining: 1, output: 0, rowNumber: 1 }, 3)
     expect(result).toEqual({
       ok: false,
       error: {
@@ -35,9 +35,17 @@ describe('validateStitch', () => {
     })
   })
 
+  it('tracks consumed stitches across a row (k2tog, k2tog on 3 sts fails)', () => {
+    const k2tog: Stitch = { kind: 'k2tog' }
+    const first = validateStitch(k2tog, { remaining: 3, output: 0, rowNumber: 1 }, 0)
+    if (!first.ok) return expect.unreachable('first k2tog should succeed')
+    const second = validateStitch(k2tog, first.value, 1)
+    expect(second.ok).toBe(false)
+  })
+
   it('cable with insufficient stitches fails', () => {
     const stitch: Stitch = { kind: 'cable', count: 6, direction: 'front' }
-    const result = validateStitch(stitch, { currentCount: 4, rowNumber: 2 }, 1)
+    const result = validateStitch(stitch, { remaining: 4, output: 0, rowNumber: 2 }, 1)
     expect(result).toEqual({
       ok: false,
       error: {
