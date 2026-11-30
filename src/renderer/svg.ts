@@ -40,9 +40,9 @@ export function renderSvg(pattern: Pattern, style: ChartStyle = 'standard'): str
   }
 
   const symbols = getSymbolSet(style)
-  const rows = pattern.rows
+  const rows = pattern.rows.map(flattenPattern)
   const numRows = rows.length
-  const numCols = pattern.castOn
+  const numCols = Math.max(pattern.castOn, ...rows.map((r) => r.length))
 
   const width = numCols * CELL_SIZE
   const height = numRows * CELL_SIZE
@@ -50,9 +50,8 @@ export function renderSvg(pattern: Pattern, style: ChartStyle = 'standard'): str
   const cells: string[] = []
 
   for (let rowIdx = 0; rowIdx < numRows; rowIdx++) {
-    const rowPattern = rows[rowIdx]
-    if (rowPattern === undefined) continue
-    const stitches = flattenPattern(rowPattern)
+    const stitches = rows[rowIdx]
+    if (stitches === undefined) continue
 
     const visualRow = numRows - 1 - rowIdx
     const y = visualRow * CELL_SIZE

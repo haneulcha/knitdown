@@ -42,6 +42,21 @@ describe('renderSvg', () => {
     expect(svg).toContain('height="16"')
   })
 
+  it('widens grid to fit rows that grow past cast-on', () => {
+    const block: Pattern = {
+      kind: 'block',
+      castOn: 2,
+      rows: [{
+        kind: 'row',
+        stitches: [{ kind: 'stitch', value: { kind: 'm1l' } }, { kind: 'repeat', body: [knit], times: 2 }],
+        side: 'RS',
+        rowNumber: 1,
+      }],
+    }
+    // 3 cells × 16px = 48 (cast-on alone would give 32 and clip the last cell)
+    expect(renderSvg(block)).toContain('width="48"')
+  })
+
   it('renders knit as empty rect', () => {
     const block: Pattern = {
       kind: 'block',
