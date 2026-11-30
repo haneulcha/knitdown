@@ -1,0 +1,5 @@
+// 메타데이터 헤더 없이 인라인 CO로 코 수를 지정
+CO 12
+Row 1 (RS): k5, MB, k6
+Row 2 (WS): p12
+Row 3 (RS): *k3, MB* x3

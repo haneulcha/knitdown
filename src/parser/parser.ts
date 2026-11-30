@@ -160,8 +160,16 @@ function parseRow(stream: TokenStream): Result<Pattern, ParseError> {
   })
 }
 
-function parseBlock(stream: TokenStream): Result<Pattern, ParseError> {
+function parseBlock(stream: TokenStream): Result<{ rows: Pattern[]; castOn?: number }, ParseError> {
   const rows: Pattern[] = []
+
+  let castOn: number | undefined
+  const first = peek(stream)
+  if (first.kind === 'CAST_ON') {
+    advance(stream)
+    castOn = first.count
+    if (peek(stream).kind === 'COLON') advance(stream)
+  }
 
   while (peek(stream).kind !== 'EOF') {
     const rowResult = parseRow(stream)
@@ -169,7 +177,7 @@ function parseBlock(stream: TokenStream): Result<Pattern, ParseError> {
     rows.push(rowResult.value)
   }
 
-  return ok({ kind: 'block', rows, castOn: 0 })
+  return ok({ rows, castOn })
 }
 
 export function parse(input: string): Result<Pattern, ParseError> {
@@ -189,13 +197,15 @@ export function parse(input: string): Result<Pattern, ParseError> {
   const blockResult = parseBlock(stream)
   if (!blockResult.ok) return blockResult
 
-  if (metadata && blockResult.value.kind === 'block') {
-    return ok({
-      ...blockResult.value,
-      castOn: metadata.castOn,
-      metadata,
-    })
+  const { rows, castOn: inlineCastOn } = blockResult.value
+  const headerCastOn = metadata?.castOn
+  if (headerCastOn !== undefined && inlineCastOn !== undefined) {
+    return err({ message: 'cast-on specified twice (header and CO line)' })
+  }
+  if (metadata && headerCastOn === undefined && inlineCastOn === undefined) {
+    return err({ message: 'Missing required field: cast-on' })
   }
 
-  return blockResult
+  const castOn = headerCastOn ?? inlineCastOn ?? 0
+  return ok(metadata ? { kind: 'block', rows, castOn, metadata } : { kind: 'block', rows, castOn })
 }

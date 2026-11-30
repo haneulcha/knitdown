@@ -182,3 +182,33 @@ describe('bobble', () => {
     expect(result.value).toEqual([{ kind: 'FIXED_STITCH', stitch: 'mb' }, { kind: 'EOF' }])
   })
 })
+
+describe('inline cast-on', () => {
+  it('tokenizes CO n', () => {
+    const result = tokenize('CO 20')
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value).toEqual([{ kind: 'CAST_ON', count: 20 }, { kind: 'EOF' }])
+  })
+
+  it('tokenizes Cast on n', () => {
+    const result = tokenize('Cast on 12')
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value).toEqual([{ kind: 'CAST_ON', count: 12 }, { kind: 'EOF' }])
+  })
+
+  it('lexes a trailing colon as COLON', () => {
+    const result = tokenize('CO 20:')
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value).toEqual([{ kind: 'CAST_ON', count: 20 }, { kind: 'COLON' }, { kind: 'EOF' }])
+  })
+
+  it('does not break cables', () => {
+    const result = tokenize('C4F')
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value[0]).toEqual({ kind: 'CABLE', count: 4, direction: 'F' })
+  })
+})

@@ -222,3 +222,51 @@ describe('bobble', () => {
     expect(row.stitches[1]).toEqual({ kind: 'stitch', value: { kind: 'bobble' } })
   })
 })
+
+describe('inline cast-on', () => {
+  const castOnOf = (input: string): number | undefined => {
+    const result = parse(input)
+    if (!result.ok || result.value.kind !== 'block') return undefined
+    return result.value.castOn
+  }
+  const errorOf = (input: string): string | undefined => {
+    const result = parse(input)
+    return result.ok ? undefined : result.error.message
+  }
+
+  it('CO line sets castOn', () => {
+    expect(castOnOf('CO 12\nRow 1 (RS): k12')).toBe(12)
+  })
+
+  it('accepts Cast on with a trailing colon', () => {
+    expect(castOnOf('Cast on 12:\nRow 1 (RS): k12')).toBe(12)
+  })
+
+  it('header cast-on alone still works', () => {
+    expect(castOnOf('---\ncast-on: 20\n---\nRow 1 (RS): k20')).toBe(20)
+  })
+
+  it('rejects cast-on in both header and CO line', () => {
+    expect(errorOf('---\ncast-on: 20\n---\nCO 20\nRow 1 (RS): k20')).toContain('cast-on specified twice')
+  })
+
+  it('rejects a header with no cast-on and no CO line', () => {
+    expect(errorOf('---\nname: test\n---\nRow 1 (RS): k4')).toContain('Missing required field: cast-on')
+  })
+
+  it('accepts a header without cast-on when a CO line supplies it', () => {
+    expect(castOnOf('---\nname: test\n---\nCO 4\nRow 1 (RS): k4')).toBe(4)
+  })
+
+  it('rejects CO after the first row', () => {
+    expect(errorOf('Row 1 (RS): k4\nCO 4\nRow 2 (WS): p4')).toContain('CAST_ON')
+  })
+
+  it('rejects CO between rows', () => {
+    expect(errorOf('Row 1 (RS): k4\nRow 2 (WS): p4\nCO 4')).toContain('CAST_ON')
+  })
+
+  it('rejects a second CO line', () => {
+    expect(errorOf('CO 4\nCO 4\nRow 1 (RS): k4')).toContain('CAST_ON')
+  })
+})

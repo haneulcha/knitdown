@@ -96,6 +96,14 @@ export function tokenize(input: string): Result<Token[], LexerError> {
       continue
     }
 
+    // Cast-on: "CO n" or "Cast on n" — before the cable regex, which also starts with C
+    const castOnMatch = input.slice(pos).match(/^(?:CO|Cast on)[ \t]+(\d+)/)
+    if (castOnMatch) {
+      tokens.push({ kind: 'CAST_ON', count: parseInt(castOnMatch[1]!, 10) })
+      pos += castOnMatch[0].length
+      continue
+    }
+
     // Cable: C{N}F or C{N}B
     const cableMatch = input.slice(pos).match(/^C(\d+)([FB])/)
     if (cableMatch) {

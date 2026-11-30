@@ -43,15 +43,15 @@ Row 1 (RS): k20`
     expect(result.value.rest).toBe(input)
   })
 
-  it('fails when cast-on is missing', () => {
+  it('leaves castOn undefined when the header omits it (rule lives in parse)', () => {
     const input = `---
 name: test
 ---
 Row 1 (RS): k4`
     const result = parseMetadata(input)
-    expect(result.ok).toBe(false)
-    if (result.ok) return
-    expect(result.error.message).toContain('cast-on')
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value.metadata?.castOn).toBeUndefined()
   })
 
   it('fails when cast-on is not a number', () => {

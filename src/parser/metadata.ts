@@ -50,10 +50,6 @@ export function parseMetadata(
     }
   }
 
-  if (castOn === undefined) {
-    return err({ message: 'Missing required field: cast-on', line: 1 })
-  }
-
   const rest = lines.slice(closingIndex + 1).join('\n').trimStart()
   return ok({ metadata: { name, castOn, gauge, yarn }, rest })
 }
