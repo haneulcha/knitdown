@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { parse } from '../../src/parser/parser.js'
 import { renderText } from '../../src/renderer/text.js'
 import type { Pattern } from '../../src/domain/types.js'
 
@@ -255,6 +256,35 @@ describe('bobble rendering', () => {
   })
 
   it('renders bobble in English prose', () => {
-    expect(renderText(row, 'en', 'prose')).toBe('Row 1 (RS): make bobble')
+    expect(renderText(row, 'en', 'prose')).toBe('Row 1 (RS): make bobble.')
+  })
+})
+
+describe('prose rows mixing stitches and repeats', () => {
+  const row = (src: string, locale: 'ko' | 'en') => {
+    const r = parse(src)
+    if (!r.ok || r.value.kind !== 'block') return expect.unreachable('parse failed')
+    return renderText(r.value.rows[0]!, locale, 'prose')
+  }
+
+  it('joins single stitches and counted runs into one Korean sentence', () => {
+    expect(row('Row 1 (RS): k1, m1l, k8, m1r, k1', 'ko'))
+      .toBe('1단 (겉면): 겉뜨기, 왼쪽 늘리기, 겉뜨기 8코, 오른쪽 늘리기, 겉뜨기를 뜹니다.')
+  })
+
+  it('splits sentences around a multi-stitch repeat in Korean', () => {
+    expect(row('Row 1 (RS): k1, *k2, p2* x3, k1', 'ko'))
+      .toBe('1단 (겉면): 겉뜨기를 뜹니다. 겉뜨기 2코, 안뜨기 2코를 3번 반복합니다. 겉뜨기를 뜹니다.')
+  })
+
+  it('uses 을 after a final consonant', () => {
+    expect(row('Row 1 (RS): k2, C4F, k2', 'ko'))
+      .toBe('1단 (겉면): 겉뜨기 2코, 4코 앞 케이블, 겉뜨기 2코를 뜹니다.')
+    expect(row('Row 1 (RS): C4F', 'ko')).toBe('1단 (겉면): 4코 앞 케이블을 뜹니다.')
+  })
+
+  it('does not produce "., " in English either', () => {
+    expect(row('Row 1 (RS): k1, m1l, k8, m1r, k1', 'en'))
+      .toBe('Row 1 (RS): knit, make 1 left, knit 8, make 1 right, knit.')
   })
 })

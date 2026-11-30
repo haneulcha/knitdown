@@ -140,6 +140,37 @@ function renderRepeatBodyItemProse(pattern: Pattern, locale: Locale): string {
   }
 }
 
+function objectParticle(word: string): '을' | '를' {
+  const syllable = word.charCodeAt(word.length - 1) - 0xac00
+  return syllable >= 0 && syllable < 11172 && syllable % 28 !== 0 ? '을' : '를'
+}
+
+function isMultiStitchRepeat(pattern: Pattern): boolean {
+  return pattern.kind === 'repeat' && !(pattern.body.length === 1 && pattern.body[0]?.kind === 'stitch')
+}
+
+// Consecutive stitches and counted runs share one sentence; a multi-stitch repeat is its own sentence.
+function renderRowBodyProse(items: Pattern[], locale: Locale): string {
+  const sentences: string[] = []
+  let run: string[] = []
+  const flush = () => {
+    if (run.length === 0) return
+    const joined = run.join(', ')
+    sentences.push(locale === 'ko' ? `${joined}${objectParticle(joined)} 뜹니다.` : `${joined}.`)
+    run = []
+  }
+  for (const item of items) {
+    if (isMultiStitchRepeat(item)) {
+      flush()
+      sentences.push(renderPatternProse(item, locale))
+    } else {
+      run.push(renderRepeatBodyItemProse(item, locale))
+    }
+  }
+  flush()
+  return sentences.join(' ')
+}
+
 function renderPatternProse(pattern: Pattern, locale: Locale): string {
   switch (pattern.kind) {
     case 'stitch': {
@@ -162,7 +193,7 @@ function renderPatternProse(pattern: Pattern, locale: Locale): string {
       // Multi-stitch repeat: render body items as fragments
       const inner = body.map(p => renderRepeatBodyItemProse(p, locale)).join(', ')
       if (locale === 'ko') {
-        return `${inner}를 ${times}번 반복합니다.`
+        return `${inner}${objectParticle(inner)} ${times}번 반복합니다.`
       } else {
         return `Repeat ${inner} a total of ${times} times.`
       }
@@ -177,8 +208,7 @@ function renderPatternProse(pattern: Pattern, locale: Locale): string {
       } else {
         header = `Row ${rowNum} (${pattern.side}): `
       }
-      const stitches = pattern.stitches.map(p => renderPatternProse(p, locale)).join(', ')
-      return header + stitches
+      return header + renderRowBodyProse(pattern.stitches, locale)
     }
 
     case 'block': {
