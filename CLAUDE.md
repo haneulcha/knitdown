@@ -33,7 +33,7 @@ src/
   renderer/symbols/       — 기호 스타일 시스템 (standard, jis)
   cli.ts                  — CLI 진입점 (validate, render, stats, help)
   index.ts                — Public API barrel export
-tests/                    — Vitest 테스트 (179개)
+tests/                    — Vitest 테스트 (184개)
 examples/                 — 예제 .knit 파일
 demo.ts                   — 전체 파이프라인 데모
 run.ts                    — 간단한 파일 실행 스크립트

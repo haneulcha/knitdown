@@ -138,6 +138,13 @@ export const standardSymbols: SymbolSet = {
   bobble(stitch: Stitch, x: number, y: number, size: number): string {
     const cx = x + size / 2
     const cy = y + size / 2
-    return bg(x, y, size) + `<circle cx="${cx}" cy="${cy}" r="${size / 3}" fill="#333"/>`
+    const outer = size * 0.42
+    const inner = outer * 0.45
+    const points = Array.from({ length: 10 }, (_, i) => {
+      const r = i % 2 === 0 ? outer : inner
+      const angle = -Math.PI / 2 + (i * Math.PI) / 5
+      return `${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`
+    }).join(' ')
+    return bg(x, y, size) + `<polygon points="${points}" fill="#333"/>`
   },
 }

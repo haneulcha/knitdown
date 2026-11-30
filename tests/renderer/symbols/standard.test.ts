@@ -65,10 +65,9 @@ describe('standardSymbols', () => {
 })
 
 describe('standardSymbols bobble', () => {
-  it('renders bobble as a larger filled circle than purl', () => {
+  it('renders bobble as a star, not a circle that reads as purl or yarn-over', () => {
     const svg = standardSymbols.bobble({ kind: 'bobble' }, 0, 0, 16)
-    expect(svg).toContain('<circle')
-    expect(svg).toContain('fill="#333"')
-    expect(svg).not.toBe(standardSymbols.purl({ kind: 'purl' }, 0, 0, 16))
+    expect(svg).toContain('<polygon')
+    expect(svg).not.toContain('<circle')
   })
 })
