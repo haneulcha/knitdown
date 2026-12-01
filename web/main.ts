@@ -7,6 +7,7 @@ type Locale = 'ko' | 'en'
 const source = document.querySelector<HTMLTextAreaElement>('#source')!
 const style = document.querySelector<HTMLSelectElement>('#style')!
 const localeSelect = document.querySelector<HTMLSelectElement>('#locale')!
+const zoom = document.querySelector<HTMLSelectElement>('#zoom')!
 const status = document.querySelector<HTMLParagraphElement>('#status')!
 const chart = document.querySelector<HTMLDivElement>('#chart')!
 const prose = document.querySelector<HTMLPreElement>('#prose')!
@@ -38,9 +39,14 @@ function update(): void {
 
   // The SVG only contains renderer-generated markup and numbers, never pattern text.
   chart.innerHTML = renderSvg(block, style.value as ChartStyle)
+  const svg = chart.querySelector('svg')
+  if (svg) {
+    svg.setAttribute('width', String(Number(svg.getAttribute('width')) * Number(zoom.value)))
+    svg.setAttribute('height', String(Number(svg.getAttribute('height')) * Number(zoom.value)))
+  }
   prose.textContent = renderText(block, locale, 'prose')
 }
 
 source.value = sample
-for (const el of [source, style, localeSelect]) el.addEventListener('input', update)
+for (const el of [source, style, zoom, localeSelect]) el.addEventListener('input', update)
 update()
