@@ -14,6 +14,10 @@ describe('formatValidationError', () => {
     const e: ValidationError = { kind: 'insufficient-stitches', needed: 2, available: 1, location: { row: 1, position: 3 } }
     expect(formatValidationError(e, 'en')).toBe('Row 1, position 3: needs 2 stitches but only 1 available')
   })
+  it('uses the singular for one needed stitch in English', () => {
+    const e: ValidationError = { kind: 'insufficient-stitches', needed: 1, available: 0, location: { row: 1, position: 5 } }
+    expect(formatValidationError(e, 'en')).toBe('Row 1, position 5: needs 1 stitch but only 0 available')
+  })
   it('formats count-mismatch in Korean', () => {
     const e: ValidationError = { kind: 'count-mismatch', expected: 20, actual: 18, row: 1, afterBindOff: false }
     expect(formatValidationError(e, 'ko')).toBe('1단: 20코 중 18코만 떴습니다 (2코 남음)')

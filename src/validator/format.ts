@@ -7,7 +7,7 @@ export function formatValidationError(error: ValidationError, locale: Locale): s
     case 'insufficient-stitches':
       return locale === 'ko'
         ? `${error.location.row}단 ${error.location.position}번째 위치: ${error.needed}코가 필요하지만 ${error.available}코만 남아있습니다`
-        : `Row ${error.location.row}, position ${error.location.position}: needs ${error.needed} stitches but only ${error.available} available`
+        : `Row ${error.location.row}, position ${error.location.position}: needs ${error.needed} ${error.needed === 1 ? 'stitch' : 'stitches'} but only ${error.available} available`
     case 'count-mismatch': {
       const message = locale === 'ko'
         ? `${error.row}단: ${error.expected}코 중 ${error.actual}코만 떴습니다 (${error.expected - error.actual}코 남음)`
