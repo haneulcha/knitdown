@@ -14,10 +14,12 @@ type Labels = {
   readonly short: string
   readonly download: string
   readonly print: string
+  readonly share: string
+  readonly copied: string
   readonly pattern: string
   readonly valid: (stitches: number, rows: number) => string
 }
-type TextLabel = Exclude<keyof Labels, 'valid'>
+type TextLabel = Exclude<keyof Labels, 'valid' | 'copied'>
 
 const LABELS: Record<Locale, Labels> = {
   ko: {
@@ -30,6 +32,8 @@ const LABELS: Record<Locale, Labels> = {
     short: '약식',
     download: 'SVG 저장',
     print: '인쇄 / PDF',
+    share: '링크 복사',
+    copied: '복사됨',
     pattern: '패턴',
     valid: (stitches, rows) => `✓ 패턴이 유효합니다 (${stitches}코, ${rows}행)`,
   },
@@ -43,6 +47,8 @@ const LABELS: Record<Locale, Labels> = {
     short: 'Short',
     download: 'Save SVG',
     print: 'Print / PDF',
+    share: 'Copy link',
+    copied: 'Copied',
     pattern: 'Pattern',
     valid: (stitches, rows) => `✓ Pattern is valid (${stitches} sts, ${rows} rows)`,
   },
@@ -67,6 +73,33 @@ const format = document.querySelector<HTMLSelectElement>('#format')!
 const text = document.querySelector<HTMLPreElement>('#text')!
 const download = document.querySelector<HTMLButtonElement>('#download')!
 
+const HASH_KEY = '#p='
+
+function encodePattern(text: string): string {
+  let binary = ''
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function decodePattern(code: string): string | null {
+  try {
+    const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'))
+    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)))
+  } catch {
+    return null
+  }
+}
+
+async function copyLink(button: HTMLButtonElement): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(location.href)
+    button.textContent = LABELS[localeSelect.value as Locale].copied
+    setTimeout(() => applyLabels(localeSelect.value as Locale), 1500)
+  } catch {
+    // Clipboard can be blocked; the address bar already holds the link.
+  }
+}
+
 let lastChart: { readonly svg: string; readonly name: string } | null = null
 
 function saveChart(): void {
@@ -87,6 +120,7 @@ function showStatus(kind: 'ok' | 'error', text: string): void {
 function update(): void {
   const locale = localeSelect.value as Locale
   applyLabels(locale)
+  history.replaceState(null, '', HASH_KEY + encodePattern(source.value))
   const parsed = parse(source.value)
   if (!parsed.ok) {
     showStatus('error', formatParseError(parsed.error, locale))
@@ -122,8 +156,14 @@ function update(): void {
   text.textContent = renderText(block, locale, format.value as TextStyle)
 }
 
-source.value = sample
+function loadFromHash(): void {
+  source.value = (location.hash.startsWith(HASH_KEY) && decodePattern(location.hash.slice(HASH_KEY.length))) || sample
+  update()
+}
 for (const el of [source, style, zoom, format, localeSelect]) el.addEventListener('input', update)
 download.addEventListener('click', saveChart)
 document.querySelector('#print')!.addEventListener('click', () => window.print())
-update()
+const share = document.querySelector<HTMLButtonElement>('#share')!
+share.addEventListener('click', () => void copyLink(share))
+window.addEventListener('hashchange', loadFromHash)
+loadFromHash()
