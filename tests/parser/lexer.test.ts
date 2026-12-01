@@ -232,6 +232,16 @@ describe('tokenizeWithSpans', () => {
     ])
   })
 
+  it('gives a closing repeat star and its count separate ranges', () => {
+    expect(slices('*k1* x3')).toEqual([
+      ['REPEAT_START', '*'],
+      ['STITCH', 'k1'],
+      ['REPEAT_END', '*'],
+      ['TIMES', 'x3'],
+      ['EOF', ''],
+    ])
+  })
+
   it('agrees with tokenize on the tokens themselves', () => {
     const input = 'Row 1 (RS): *k2, p2* x3, MB'
     const spans = tokenizeWithSpans(input)

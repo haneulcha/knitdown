@@ -93,8 +93,10 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       if (closingMatch) {
         tokens.push({ kind: 'REPEAT_END' })
         pos++ // consume the '*'
+        flushSpans()
         // skip whitespace before xN
         skipWhitespace()
+        tokenStart = pos
         const timesMatch2 = input.slice(pos).match(/^x(\d+)/)
         if (timesMatch2) {
           tokens.push({ kind: 'TIMES', count: parseInt(timesMatch2[1]!, 10) })
