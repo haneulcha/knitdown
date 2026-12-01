@@ -29,12 +29,13 @@ src/
   validator/format.ts     — 에러 메시지 포매터 (한국어/영어)
   renderer/text.ts        — 텍스트 렌더러 (short/prose × ko/en)
   renderer/stats.ts       — 통계 렌더러
-  renderer/svg.ts         — SVG 차트 렌더러 (그리드 엔진)
+  renderer/layout.ts      — 차트 배치 모델 (겉면 기준 셀 위치)
+  renderer/svg.ts         — SVG 차트 렌더러 (layout을 기호로 그림)
   renderer/symbols/       — 기호 스타일 시스템 (standard, jis)
   cli.ts                  — CLI 진입점 (validate, render, stats, help)
   index.ts                — Public API barrel export
 web/                      — 브라우저 에디터 (Vite, index.html + main.ts, 코어를 그대로 import)
-tests/                    — Vitest 테스트 (207개)
+tests/                    — Vitest 테스트 (212개)
 examples/                 — 예제 .knit 파일
 demo.ts                   — 전체 파이프라인 데모
 run.ts                    — 간단한 파일 실행 스크립트
@@ -70,6 +71,7 @@ npx tsc --noEmit -p web       # 웹 타입 체크
 
 ## 알려진 제약
 
+- 차트는 겉면 기준 (`renderer/layout.ts`): RS 단은 오른쪽→왼쪽, WS 단은 왼쪽→오른쪽, WS에서 뜬 코는 겉에서 보이는 모양으로 표시
 - SVG 차트는 가장 긴 단 기준으로 폭을 잡고 모든 단을 왼쪽 정렬 — "no stitch" 칸으로 실제 편물 모양을 그리지는 않음
 - JIS 기호 세트에서 m1l/m1r은 동일 기호 사용 (JIS 관례)
 
