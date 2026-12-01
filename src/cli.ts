@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { parse } from './parser/index.js'
 import { validateBlock } from './validator/validate.js'
-import { formatValidationErrors, formatParseError, formatMetadataError } from './validator/format.js'
+import { formatValidationErrors, formatValidSummary, formatParseError, formatMetadataError } from './validator/format.js'
 import { renderText } from './renderer/text.js'
 import { renderSvg } from './renderer/svg.js'
 import { computeStats, estimateSize } from './renderer/stats.js'
@@ -86,9 +86,7 @@ function cmdValidate(file: string, locale: Locale): void {
   }
 
   const stats = computeStats(block)
-  console.log(locale === 'ko'
-    ? `✓ 패턴이 유효합니다 (${block.castOn}코, ${stats.totalRows}행)`
-    : `✓ Pattern is valid (${block.castOn} sts, ${stats.totalRows} rows)`)
+  console.log(formatValidSummary(block.castOn, stats.totalRows, locale))
 }
 
 function cmdRender(file: string, flags: Record<string, string | boolean>, locale: Locale): void {

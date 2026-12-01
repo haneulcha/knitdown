@@ -3,6 +3,6 @@ export type { Result } from './result.js'
 export { validateStitch, validateRow, validateBlock } from './validate.js'
 export type { ValidationState } from './validate.js'
 export {
-  formatValidationError, formatValidationErrors,
+  formatValidationError, formatValidationErrors, formatValidSummary,
   formatLexerError, formatParseError, formatMetadataError,
 } from './format.js'

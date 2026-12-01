@@ -21,7 +21,7 @@ export { ok, err, isOk, isErr, map, flatMap, collect } from './validator/index.j
 export type { Result } from './validator/index.js'
 export { validateStitch, validateRow, validateBlock } from './validator/index.js'
 export type { ValidationState } from './validator/index.js'
-export { formatValidationError, formatValidationErrors, formatLexerError, formatParseError, formatMetadataError } from './validator/index.js'
+export { formatValidationError, formatValidationErrors, formatValidSummary, formatLexerError, formatParseError, formatMetadataError } from './validator/index.js'
 
 export { renderText } from './renderer/index.js'
 export type { TextStyle } from './renderer/index.js'

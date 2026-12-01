@@ -20,6 +20,12 @@ export function formatValidationError(error: ValidationError, locale: Locale): s
   }
 }
 
+export function formatValidSummary(stitches: number, rows: number, locale: Locale): string {
+  return locale === 'ko'
+    ? `✓ 패턴이 유효합니다 (${stitches}코, ${rows}행)`
+    : `✓ Pattern is valid (${stitches} sts, ${rows} ${rows === 1 ? 'row' : 'rows'})`
+}
+
 export function formatValidationErrors(errors: ValidationError[], locale: Locale): string {
   return errors.map((e) => formatValidationError(e, locale)).join('\n')
 }

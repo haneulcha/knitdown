@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  formatValidationError, formatValidationErrors,
+  formatValidSummary, formatValidationError, formatValidationErrors,
   formatParseError, formatLexerError, formatMetadataError,
 } from '../../src/validator/format.js'
 import type { ValidationError, ParseError, LexerError, MetadataError } from '../../src/domain/types.js'
@@ -79,5 +79,15 @@ describe('formatMetadataError', () => {
   it('formats in English', () => {
     const e: MetadataError = { message: 'Missing required field: cast-on', line: 1 }
     expect(formatMetadataError(e, 'en')).toBe('Metadata line 1: Missing required field: cast-on')
+  })
+})
+
+describe('formatValidSummary', () => {
+  it('summarises a valid pattern', () => {
+    expect(formatValidSummary(20, 2, 'ko')).toBe('✓ 패턴이 유효합니다 (20코, 2행)')
+    expect(formatValidSummary(20, 2, 'en')).toBe('✓ Pattern is valid (20 sts, 2 rows)')
+  })
+  it('uses the singular for one row', () => {
+    expect(formatValidSummary(4, 1, 'en')).toBe('✓ Pattern is valid (4 sts, 1 row)')
   })
 })
