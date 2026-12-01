@@ -1,4 +1,4 @@
-import { parse, validateBlock, formatParseError, formatValidationErrors, renderSvg, renderText, computeStats } from '../src/index.js'
+import { parse, validateBlock, formatParseError, formatValidationErrors, renderSvg, renderText, computeStats, estimateSize } from '../src/index.js'
 import type { ChartStyle, Pattern, TextStyle } from '../src/index.js'
 import sample from '../examples/cast-on-inline.knit?raw'
 import { highlightHtml } from './highlight.js'
@@ -20,8 +20,9 @@ type Labels = {
   readonly copied: string
   readonly pattern: string
   readonly valid: (stitches: number, rows: number) => string
+  readonly size: (width: number, height: number, unit: string) => string
 }
-type TextLabel = Exclude<keyof Labels, 'valid' | 'copied'>
+type TextLabel = Exclude<keyof Labels, 'valid' | 'size' | 'copied'>
 
 const LABELS: Record<Locale, Labels> = {
   ko: {
@@ -39,6 +40,7 @@ const LABELS: Record<Locale, Labels> = {
     copied: '복사됨',
     pattern: '패턴',
     valid: (stitches, rows) => `✓ 패턴이 유효합니다 (${stitches}코, ${rows}행)`,
+    size: (w, h, unit) => ` · 예상 크기 ${w} × ${h} ${unit}`,
   },
   en: {
     chart: 'Chart',
@@ -55,6 +57,7 @@ const LABELS: Record<Locale, Labels> = {
     copied: 'Copied',
     pattern: 'Pattern',
     valid: (stitches, rows) => `✓ Pattern is valid (${stitches} sts, ${rows} rows)`,
+    size: (w, h, unit) => ` · about ${w} × ${h} ${unit}`,
   },
 }
 
@@ -149,7 +152,8 @@ function update(): void {
   const valid = validateBlock(block)
   if (valid.ok) {
     const rows = computeStats(block).totalRows
-    showStatus('ok', LABELS[locale].valid(block.castOn, rows))
+    const size = estimateSize(block)
+    showStatus('ok', LABELS[locale].valid(block.castOn, rows) + (size ? LABELS[locale].size(size.width, size.height, size.unit) : ''))
   } else {
     showStatus('error', formatValidationErrors(valid.error, locale))
     drawEditor(new Set(valid.error.map((e) => (e.kind === 'insufficient-stitches' ? e.location.row : e.row))))

@@ -82,6 +82,7 @@ describe('CLI', () => {
       expect(stdout).toContain('2행')
       expect(stdout).toContain('40코')
       expect(stdout).toContain('knit: 20')
+      expect(stdout).toContain('예상 크기: 10 × 0.7 cm')
     })
 
     it('shows stats in English', () => {

@@ -6,7 +6,7 @@ import { validateBlock } from './validator/validate.js'
 import { formatValidationErrors, formatParseError, formatMetadataError } from './validator/format.js'
 import { renderText } from './renderer/text.js'
 import { renderSvg } from './renderer/svg.js'
-import { computeStats } from './renderer/stats.js'
+import { computeStats, estimateSize } from './renderer/stats.js'
 import type { Pattern } from './domain/types.js'
 import type { ChartStyle } from './renderer/symbols/index.js'
 import type { TextStyle } from './renderer/text.js'
@@ -156,6 +156,13 @@ function cmdStats(file: string, locale: Locale): void {
   console.log(locale === 'ko'
     ? `총 ${stats.totalRows}행, ${stats.totalStitches}코`
     : `${stats.totalRows} rows, ${stats.totalStitches} stitches`)
+
+  const size = estimateSize(block)
+  if (size) {
+    console.log(locale === 'ko'
+      ? `예상 크기: ${size.width} × ${size.height} ${size.unit} (게이지 기준)`
+      : `Estimated size: ${size.width} × ${size.height} ${size.unit} (from gauge)`)
+  }
 
   for (const [kind, count] of Object.entries(stats.stitchCounts)) {
     if (count > 0) {

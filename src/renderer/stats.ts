@@ -1,5 +1,6 @@
 import type { Pattern, StitchKind } from '../domain/types.js'
 import { STITCH_SIGNATURES } from '../domain/signatures.js'
+import { layoutChart } from './layout.js'
 
 export type PatternStats = {
   readonly totalRows: number
@@ -62,4 +63,24 @@ export function computeStats(pattern: Pattern): PatternStats {
   }
 
   return { totalRows, totalStitches, stitchCounts: counts }
+}
+
+export type FinishedSize = { readonly width: number; readonly height: number; readonly unit: 'cm' | 'in' }
+
+// Accepts the usual wordings: "20sts x 28rows / 10cm", "18 sts and 24 rows = 4 in".
+const GAUGE = /(\d+(?:\.\d+)?)\s*sts?\b.*?(\d+(?:\.\d+)?)\s*rows?\b.*?(\d+(?:\.\d+)?)\s*(cm|in(?:ch(?:es)?)?|")/i
+
+const roundTenth = (n: number) => Math.round(n * 10) / 10
+
+export function estimateSize(block: Pattern & { kind: 'block' }): FinishedSize | null {
+  const match = block.metadata?.gauge?.match(GAUGE)
+  if (!match) return null
+  const [stitches, rows, span] = [match[1], match[2], match[3]].map(Number) as [number, number, number]
+  if (stitches === 0 || rows === 0) return null
+  const layout = layoutChart(block)
+  return {
+    width: roundTenth((layout.columns / stitches) * span),
+    height: roundTenth((layout.rows / rows) * span),
+    unit: match[4]!.toLowerCase() === 'cm' ? 'cm' : 'in',
+  }
 }
