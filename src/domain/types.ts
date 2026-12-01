@@ -38,6 +38,7 @@ export type ValidationError =
       readonly expected: number
       readonly actual: number
       readonly row: number
+      readonly afterBindOff: boolean
     }
   | {
       readonly kind: 'unbalanced-shaping'

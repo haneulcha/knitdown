@@ -15,12 +15,21 @@ describe('formatValidationError', () => {
     expect(formatValidationError(e, 'en')).toBe('Row 1, position 3: needs 2 stitches but only 1 available')
   })
   it('formats count-mismatch in Korean', () => {
-    const e: ValidationError = { kind: 'count-mismatch', expected: 20, actual: 18, row: 1 }
+    const e: ValidationError = { kind: 'count-mismatch', expected: 20, actual: 18, row: 1, afterBindOff: false }
     expect(formatValidationError(e, 'ko')).toBe('1단: 20코 중 18코만 떴습니다 (2코 남음)')
   })
   it('formats count-mismatch in English', () => {
-    const e: ValidationError = { kind: 'count-mismatch', expected: 20, actual: 18, row: 1 }
+    const e: ValidationError = { kind: 'count-mismatch', expected: 20, actual: 18, row: 1, afterBindOff: false }
     expect(formatValidationError(e, 'en')).toBe('Row 1: worked 18 of 20 stitches (2 left unworked)')
+  })
+  it('explains the bind-off convention when the shortfall follows a bind-off', () => {
+    const e: ValidationError = { kind: 'count-mismatch', expected: 6, actual: 5, row: 1, afterBindOff: true }
+    expect(formatValidationError(e, 'ko')).toBe(
+      '1단: 6코 중 5코만 떴습니다 (1코 남음). 코 마무리 후 오른쪽 바늘에 남은 1코는 다음 지시의 첫 코로 셉니다',
+    )
+    expect(formatValidationError(e, 'en')).toBe(
+      'Row 1: worked 5 of 6 stitches (1 left unworked). After a bind-off, the stitch left on the right needle counts as the first stitch of the next instruction',
+    )
   })
   it('formats unbalanced-shaping in Korean', () => {
     const e: ValidationError = { kind: 'unbalanced-shaping', delta: 2, row: 3 }
@@ -36,7 +45,7 @@ describe('formatValidationErrors', () => {
   it('joins multiple errors with newlines', () => {
     const errors: ValidationError[] = [
       { kind: 'insufficient-stitches', needed: 2, available: 1, location: { row: 1, position: 0 } },
-      { kind: 'count-mismatch', expected: 10, actual: 8, row: 2 },
+      { kind: 'count-mismatch', expected: 10, actual: 8, row: 2, afterBindOff: false },
     ]
     expect(formatValidationErrors(errors, 'en')).toBe(
       'Row 1, position 0: needs 2 stitches but only 1 available\nRow 2: worked 8 of 10 stitches (2 left unworked)'

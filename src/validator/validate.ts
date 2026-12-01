@@ -75,12 +75,21 @@ function workRow(
   return ok(state)
 }
 
-function unworkedError(state: ValidationState, initialCount: number): ValidationError {
+function containsBindOff(patterns: Pattern[]): boolean {
+  return patterns.some((p) =>
+    p.kind === 'stitch' ? p.value.kind === 'bind-off' : p.kind === 'repeat' && containsBindOff(p.body),
+  )
+}
+
+// A single leftover stitch in a row with a bind-off is the classic miscount of the stitch
+// that stays on the right needle after binding off.
+function unworkedError(state: ValidationState, initialCount: number, row: Pattern & { kind: 'row' }): ValidationError {
   return {
     kind: 'count-mismatch',
     expected: initialCount,
     actual: initialCount - state.remaining,
     row: state.rowNumber,
+    afterBindOff: state.remaining === 1 && containsBindOff(row.stitches),
   }
 }
 
@@ -90,7 +99,7 @@ export function validateRow(
 ): Result<number, ValidationError> {
   const result = workRow(row, initialCount)
   if (!result.ok) return result
-  if (result.value.remaining > 0) return err(unworkedError(result.value, initialCount))
+  if (result.value.remaining > 0) return err(unworkedError(result.value, initialCount, row))
   return ok(result.value.output)
 }
 
@@ -102,13 +111,14 @@ export function validateBlock(
 
   for (const row of block.rows) {
     if (row.kind !== 'row') continue
-    const result = workRow(row as Pattern & { kind: 'row' }, currentCount)
+    const typedRow = row as Pattern & { kind: 'row' }
+    const result = workRow(typedRow, currentCount)
     if (!result.ok) {
       errors.push(result.error)
       continue
     }
     const { remaining, output } = result.value
-    if (remaining > 0) errors.push(unworkedError(result.value, currentCount))
+    if (remaining > 0) errors.push(unworkedError(result.value, currentCount, typedRow))
     // Unworked stitches stay on the needle, so the next row starts with all of them.
     currentCount = output + remaining
   }

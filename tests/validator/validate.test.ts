@@ -154,7 +154,7 @@ describe('validateRow leftover stitches', () => {
     const row = { kind: 'row', stitches: [{ kind: 'repeat', body: [{ kind: 'stitch', value: { kind: 'knit' } }], times: 2 }], side: 'RS', rowNumber: 3 } as const
     expect(validateRow(row, 4)).toEqual({
       ok: false,
-      error: { kind: 'count-mismatch', expected: 4, actual: 2, row: 3 },
+      error: { kind: 'count-mismatch', expected: 4, actual: 2, row: 3, afterBindOff: false },
     })
   })
 })
@@ -169,14 +169,25 @@ describe('validateBlock after a short row', () => {
   it('carries the stitches actually on the needle into the next row', () => {
     expect(validate('CO 6\nRow 1 (RS): bo2\nRow 2 (WS): p4')).toEqual({
       ok: false,
-      error: [{ kind: 'count-mismatch', expected: 6, actual: 2, row: 1 }],
+      error: [{ kind: 'count-mismatch', expected: 6, actual: 2, row: 1, afterBindOff: false }],
     })
+  })
+
+  it('flags a one-stitch shortfall after a bind-off as the right-needle convention', () => {
+    expect(validate('CO 6\nRow 1 (RS): bo2, k3')).toEqual({
+      ok: false,
+      error: [{ kind: 'count-mismatch', expected: 6, actual: 5, row: 1, afterBindOff: true }],
+    })
+  })
+
+  it('accepts bind-off written with the right-needle stitch counted in the next instruction', () => {
+    expect(validate('CO 6\nRow 1 (RS): bo2, k4\nRow 2 (WS): p4').ok).toBe(true)
   })
 
   it('counts increases made before the row stopped short', () => {
     expect(validate('CO 4\nRow 1 (RS): k1, yo, k1\nRow 2 (WS): p5')).toEqual({
       ok: false,
-      error: [{ kind: 'count-mismatch', expected: 4, actual: 2, row: 1 }],
+      error: [{ kind: 'count-mismatch', expected: 4, actual: 2, row: 1, afterBindOff: false }],
     })
   })
 })
