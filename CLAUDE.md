@@ -33,6 +33,7 @@ src/
   renderer/symbols/       — 기호 스타일 시스템 (standard, jis)
   cli.ts                  — CLI 진입점 (validate, render, stats, help)
   index.ts                — Public API barrel export
+web/                      — 브라우저 에디터 (Vite, index.html + main.ts, 코어를 그대로 import)
 tests/                    — Vitest 테스트 (189개)
 examples/                 — 예제 .knit 파일
 demo.ts                   — 전체 파이프라인 데모
@@ -60,6 +61,11 @@ npx tsx src/cli.ts validate <file> [--en]
 npx tsx src/cli.ts render <file> [--format text|prose|chart|jis] [--out <file>] [--en]
 npx tsx src/cli.ts stats <file> [--en]
 npx tsx src/cli.ts help
+
+# 웹 에디터
+npm run web                   # 개발 서버
+npm run web:build             # 정적 빌드 (web/dist)
+npx tsc --noEmit -p web       # 웹 타입 체크
 ```
 
 ## 알려진 제약

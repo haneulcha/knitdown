@@ -98,6 +98,15 @@ $ npx tsx src/cli.ts stats examples/rib-scarf.knit
 npx tsx src/cli.ts help
 ```
 
+## 웹 에디터
+
+```bash
+npm run web          # 개발 서버 (http://localhost:5173)
+npm run web:build    # 정적 빌드 → web/dist/
+```
+
+패턴을 입력하면 바로 검증하고, 차트(표준/JIS)와 줄글을 옆에 보여줍니다.
+
 ## DSL 문법
 
 ### 패턴 파일 (.knit)
