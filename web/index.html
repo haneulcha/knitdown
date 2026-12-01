@@ -18,6 +18,14 @@
     #chart { overflow: auto; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px; margin-bottom: 12px; }
     #chart svg { display: block; }
     #text { white-space: pre-wrap; font-size: 14px; line-height: 1.6; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin: 0; }
+    #print-title { display: none; font-size: 18px; margin: 0 0 12px; }
+    @media print {
+      header, textarea, #status { display: none; }
+      #print-title { display: block; }
+      :root, body { background: #fff; }
+      main { display: block; padding: 0; }
+      #chart, #text { border: none; overflow: visible; }
+    }
   </style>
 </head>
 <body>
@@ -28,10 +36,12 @@
     <label><span data-label="format">글</span> <select id="format"><option value="prose" data-label="prose">줄글</option><option value="short" data-label="short">약식</option></select></label>
     <label><span data-label="language">언어</span> <select id="locale"><option value="ko">한국어</option><option value="en">English</option></select></label>
     <button id="download" type="button" data-label="download">SVG 저장</button>
+    <button id="print" type="button" data-label="print">인쇄 / PDF</button>
   </header>
   <main>
     <textarea id="source" spellcheck="false" aria-label="패턴"></textarea>
     <section aria-live="polite">
+      <h2 id="print-title"></h2>
       <p id="status"></p>
       <div id="chart"></div>
       <pre id="text"></pre>

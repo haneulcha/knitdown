@@ -13,6 +13,7 @@ type Labels = {
   readonly prose: string
   readonly short: string
   readonly download: string
+  readonly print: string
   readonly pattern: string
   readonly valid: (stitches: number, rows: number) => string
 }
@@ -28,6 +29,7 @@ const LABELS: Record<Locale, Labels> = {
     prose: '줄글',
     short: '약식',
     download: 'SVG 저장',
+    print: '인쇄 / PDF',
     pattern: '패턴',
     valid: (stitches, rows) => `✓ 패턴이 유효합니다 (${stitches}코, ${rows}행)`,
   },
@@ -40,6 +42,7 @@ const LABELS: Record<Locale, Labels> = {
     prose: 'Prose',
     short: 'Short',
     download: 'Save SVG',
+    print: 'Print / PDF',
     pattern: 'Pattern',
     valid: (stitches, rows) => `✓ Pattern is valid (${stitches} sts, ${rows} rows)`,
   },
@@ -107,6 +110,8 @@ function update(): void {
   // The SVG only contains renderer-generated markup and numbers, never pattern text.
   const svgMarkup = renderSvg(block, style.value as ChartStyle)
   lastChart = { svg: svgMarkup, name: block.metadata?.name || 'knitt-chart' }
+  document.title = block.metadata?.name ? `${block.metadata.name} · Knitt` : 'Knitt Editor'
+  document.querySelector('#print-title')!.textContent = block.metadata?.name ?? ''
   download.disabled = false
   chart.innerHTML = svgMarkup
   const svg = chart.querySelector('svg')
@@ -120,4 +125,5 @@ function update(): void {
 source.value = sample
 for (const el of [source, style, zoom, format, localeSelect]) el.addEventListener('input', update)
 download.addEventListener('click', saveChart)
+document.querySelector('#print')!.addEventListener('click', () => window.print())
 update()
