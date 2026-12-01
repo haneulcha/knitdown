@@ -62,6 +62,12 @@ describe('CLI', () => {
       expect(stdout).toContain('<svg')
     })
 
+    it('renders fabric view to stdout', () => {
+      const { stdout, exitCode } = run('render examples/rib-scarf.knit --format fabric')
+      expect(exitCode).toBe(0)
+      expect(stdout).toMatch(/^<svg /)
+    })
+
     it('renders English text', () => {
       const { stdout, exitCode } = run('render examples/rib-scarf.knit --en')
       expect(exitCode).toBe(0)

@@ -4,4 +4,4 @@ export type SymbolRenderer = (stitch: Stitch, x: number, y: number, size: number
 
 export type SymbolSet = Record<StitchKind, SymbolRenderer>
 
-export type ChartStyle = 'standard' | 'jis'
+export type ChartStyle = 'standard' | 'jis' | 'fabric'

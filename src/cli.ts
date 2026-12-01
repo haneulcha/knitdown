@@ -58,10 +58,11 @@ function printHelp(): void {
   prose   줄글 (자연어)
   chart   SVG 차트 (국제 표준)
   jis     SVG 차트 (일본식)
+  fabric  SVG 편물 미리보기 (겉면)
 
 옵션:
   --en    영어 출력
-  --out   SVG 출력 파일 경로 (chart/jis 포맷 시)`)
+  --out   SVG 출력 파일 경로 (chart/jis/fabric 포맷 시)`)
 }
 
 function cmdValidate(file: string, locale: Locale): void {
@@ -113,8 +114,9 @@ function cmdRender(file: string, flags: Record<string, string | boolean>, locale
       console.log(renderText(block, locale, 'prose'))
       break
     case 'chart':
-    case 'jis': {
-      const style: ChartStyle = format === 'jis' ? 'jis' : 'standard'
+    case 'jis':
+    case 'fabric': {
+      const style: ChartStyle = format === 'chart' ? 'standard' : format
       const svg = renderSvg(block, style)
       const outFile = flags.out as string | undefined
       if (outFile) {
@@ -127,7 +129,7 @@ function cmdRender(file: string, flags: Record<string, string | boolean>, locale
     }
     default:
       console.error(`Unknown format: ${format}`)
-      console.error('Available: text, prose, chart, jis')
+      console.error('Available: text, prose, chart, jis, fabric')
       process.exit(1)
   }
 }
@@ -183,7 +185,7 @@ switch (command) {
 
   case 'render':
     if (!file) {
-      console.error('Usage: knitt render <file> [--format text|prose|chart|jis] [--out <file>]')
+      console.error('Usage: knitt render <file> [--format text|prose|chart|jis|fabric] [--out <file>]')
       process.exit(1)
     }
     cmdRender(file, flags, locale)

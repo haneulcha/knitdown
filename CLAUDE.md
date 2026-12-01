@@ -31,11 +31,11 @@ src/
   renderer/stats.ts       — 통계 렌더러
   renderer/layout.ts      — 차트 배치 모델 (겉면 기준 셀 위치)
   renderer/svg.ts         — SVG 차트 렌더러 (layout을 기호로 그림)
-  renderer/symbols/       — 기호 스타일 시스템 (standard, jis)
+  renderer/symbols/       — 기호 스타일 시스템 (standard, jis, fabric 편물 미리보기)
   cli.ts                  — CLI 진입점 (validate, render, stats, help)
   index.ts                — Public API barrel export
 web/                      — 브라우저 에디터 (Vite, index.html + main.ts, 코어를 그대로 import)
-tests/                    — Vitest 테스트 (212개)
+tests/                    — Vitest 테스트 (216개)
 examples/                 — 예제 .knit 파일
 demo.ts                   — 전체 파이프라인 데모
 run.ts                    — 간단한 파일 실행 스크립트
@@ -59,7 +59,7 @@ npx tsx demo.ts   # 데모 실행
 
 # CLI
 npx tsx src/cli.ts validate <file> [--en]
-npx tsx src/cli.ts render <file> [--format text|prose|chart|jis] [--out <file>] [--en]
+npx tsx src/cli.ts render <file> [--format text|prose|chart|jis|fabric] [--out <file>] [--en]
 npx tsx src/cli.ts stats <file> [--en]
 npx tsx src/cli.ts help
 

@@ -63,6 +63,7 @@ npx tsx src/cli.ts render <file> [--format <fmt>] [--out <file>] [--en]
 | `prose` | 자연어 줄글 | 터미널 |
 | `chart` | SVG 차트 (국제 표준) | `--out` 또는 stdout |
 | `jis` | SVG 차트 (일본식) | `--out` 또는 stdout |
+| `fabric` | SVG 편물 미리보기 (겉면에서 본 모습) | `--out` 또는 stdout |
 
 ```bash
 # 한국어 텍스트 (기본)
@@ -179,7 +180,7 @@ Row 2 (WS): (안뜨기 2코, 겉뜨기 2코) × 5회
 ## 개발
 
 ```bash
-npm test          # 테스트 실행 (212개)
+npm test          # 테스트 실행 (216개)
 npm run build     # TypeScript 컴파일
 npx tsx demo.ts   # 데모 실행
 ```
