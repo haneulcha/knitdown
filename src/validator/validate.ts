@@ -5,16 +5,17 @@ import { getSignature } from '../domain/signatures.js'
 
 // remaining: stitches left on left needle (decreases by consumes)
 // output: stitches produced on right needle (increases by produces)
+// worked: stitch instructions done so far in the row, so errors can point at the stitch
 export type ValidationState = {
   readonly remaining: number
   readonly output: number
   readonly rowNumber: number
+  readonly worked: number
 }
 
 export function validateStitch(
   stitch: Stitch,
   state: ValidationState,
-  position: number,
 ): Result<ValidationState, ValidationError> {
   const sig = getSignature(stitch)
 
@@ -23,7 +24,7 @@ export function validateStitch(
       kind: 'insufficient-stitches',
       needed: sig.consumes,
       available: state.remaining,
-      location: { row: state.rowNumber, position },
+      location: { row: state.rowNumber, position: state.worked + 1 },
     })
   }
 
@@ -31,23 +32,23 @@ export function validateStitch(
     remaining: state.remaining - sig.consumes,
     output: state.output + sig.produces,
     rowNumber: state.rowNumber,
+    worked: state.worked + 1,
   })
 }
 
 function validatePatternRow(
   pattern: Pattern,
   state: ValidationState,
-  position: number,
 ): Result<ValidationState, ValidationError> {
   switch (pattern.kind) {
     case 'stitch':
-      return validateStitch(pattern.value, state, position)
+      return validateStitch(pattern.value, state)
 
     case 'repeat': {
       let current = state
       for (let t = 0; t < pattern.times; t++) {
-        for (let i = 0; i < pattern.body.length; i++) {
-          const result = validatePatternRow(pattern.body[i]!, current, position + i)
+        for (const item of pattern.body) {
+          const result = validatePatternRow(item, current)
           if (!result.ok) return result
           current = result.value
         }
@@ -64,10 +65,10 @@ function workRow(
   row: Pattern & { kind: 'row' },
   initialCount: number,
 ): Result<ValidationState, ValidationError> {
-  let state: ValidationState = { remaining: initialCount, output: 0, rowNumber: row.rowNumber ?? 0 }
+  let state: ValidationState = { remaining: initialCount, output: 0, rowNumber: row.rowNumber ?? 0, worked: 0 }
 
-  for (let i = 0; i < row.stitches.length; i++) {
-    const result = validatePatternRow(row.stitches[i]!, state, i)
+  for (const item of row.stitches) {
+    const result = validatePatternRow(item, state)
     if (!result.ok) return result
     state = result.value
   }

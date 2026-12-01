@@ -6,25 +6,25 @@ import type { Stitch, Pattern } from '../../src/domain/types.js'
 describe('validateStitch', () => {
   it('knit with enough stitches succeeds', () => {
     const stitch: Stitch = { kind: 'knit' }
-    const result = validateStitch(stitch, { remaining: 10, output: 0, rowNumber: 1 }, 0)
-    expect(result).toEqual({ ok: true, value: { remaining: 9, output: 1, rowNumber: 1 } })
+    const result = validateStitch(stitch, { remaining: 10, output: 0, rowNumber: 1, worked: 0 })
+    expect(result).toEqual({ ok: true, value: { remaining: 9, output: 1, rowNumber: 1, worked: 1 } })
   })
 
   it('k2tog with enough stitches succeeds (consumes 2, produces 1)', () => {
     const stitch: Stitch = { kind: 'k2tog' }
-    const result = validateStitch(stitch, { remaining: 10, output: 0, rowNumber: 1 }, 0)
-    expect(result).toEqual({ ok: true, value: { remaining: 8, output: 1, rowNumber: 1 } })
+    const result = validateStitch(stitch, { remaining: 10, output: 0, rowNumber: 1, worked: 0 })
+    expect(result).toEqual({ ok: true, value: { remaining: 8, output: 1, rowNumber: 1, worked: 1 } })
   })
 
   it('yarn-over always succeeds (consumes 0)', () => {
     const stitch: Stitch = { kind: 'yarn-over' }
-    const result = validateStitch(stitch, { remaining: 0, output: 0, rowNumber: 1 }, 0)
-    expect(result).toEqual({ ok: true, value: { remaining: 0, output: 1, rowNumber: 1 } })
+    const result = validateStitch(stitch, { remaining: 0, output: 0, rowNumber: 1, worked: 0 })
+    expect(result).toEqual({ ok: true, value: { remaining: 0, output: 1, rowNumber: 1, worked: 1 } })
   })
 
   it('k2tog with only 1 stitch fails', () => {
     const stitch: Stitch = { kind: 'k2tog' }
-    const result = validateStitch(stitch, { remaining: 1, output: 0, rowNumber: 1 }, 3)
+    const result = validateStitch(stitch, { remaining: 1, output: 0, rowNumber: 1, worked: 2 })
     expect(result).toEqual({
       ok: false,
       error: {
@@ -38,15 +38,15 @@ describe('validateStitch', () => {
 
   it('tracks consumed stitches across a row (k2tog, k2tog on 3 sts fails)', () => {
     const k2tog: Stitch = { kind: 'k2tog' }
-    const first = validateStitch(k2tog, { remaining: 3, output: 0, rowNumber: 1 }, 0)
+    const first = validateStitch(k2tog, { remaining: 3, output: 0, rowNumber: 1, worked: 0 })
     if (!first.ok) return expect.unreachable('first k2tog should succeed')
-    const second = validateStitch(k2tog, first.value, 1)
+    const second = validateStitch(k2tog, first.value)
     expect(second.ok).toBe(false)
   })
 
   it('cable with insufficient stitches fails', () => {
     const stitch: Stitch = { kind: 'cable', count: 6, direction: 'front' }
-    const result = validateStitch(stitch, { remaining: 4, output: 0, rowNumber: 2 }, 1)
+    const result = validateStitch(stitch, { remaining: 4, output: 0, rowNumber: 2, worked: 0 })
     expect(result).toEqual({
       ok: false,
       error: {
@@ -156,6 +156,24 @@ describe('validateRow leftover stitches', () => {
       ok: false,
       error: { kind: 'count-mismatch', expected: 4, actual: 2, row: 3, afterBindOff: false },
     })
+  })
+})
+
+describe('error position', () => {
+  const firstError = (src: string) => {
+    const r = parse(src)
+    if (!r.ok || r.value.kind !== 'block') return expect.unreachable('parse failed')
+    const v = validateBlock(r.value)
+    if (v.ok) return expect.unreachable('expected an error')
+    return v.error[0]
+  }
+
+  it('counts stitches from 1 across a counted run', () => {
+    expect(firstError('CO 4\nRow 1 (RS): p5')).toMatchObject({ location: { row: 1, position: 5 } })
+  })
+
+  it('counts across repeat bodies, not within them', () => {
+    expect(firstError('CO 4\nRow 1 (RS): k1, *p1, k1* x3')).toMatchObject({ location: { row: 1, position: 5 } })
   })
 })
 
