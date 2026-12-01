@@ -17,10 +17,6 @@ export function formatValidationError(error: ValidationError, locale: Locale): s
         ? `${message}. 코 마무리 후 오른쪽 바늘에 남은 1코는 다음 지시의 첫 코로 셉니다`
         : `${message}. After a bind-off, the stitch left on the right needle counts as the first stitch of the next instruction`
     }
-    case 'unbalanced-shaping':
-      return locale === 'ko'
-        ? `${error.row}단: 코 수가 ${error.delta}만큼 변합니다 (증감 불균형)`
-        : `Row ${error.row}: stitch count changes by ${error.delta} (unbalanced shaping)`
   }
 }
 

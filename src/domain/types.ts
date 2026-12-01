@@ -40,11 +40,6 @@ export type ValidationError =
       readonly row: number
       readonly afterBindOff: boolean
     }
-  | {
-      readonly kind: 'unbalanced-shaping'
-      readonly delta: number
-      readonly row: number
-    }
 
 export type PatternMetadata = {
   readonly name?: string

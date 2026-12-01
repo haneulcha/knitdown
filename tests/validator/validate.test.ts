@@ -223,7 +223,7 @@ describe('validateBlock', () => {
     expect(result).toEqual({ ok: true, value: undefined })
   })
 
-  it('block with count mismatch fails', () => {
+  it('block with insufficient stitches fails', () => {
     const block: Pattern = {
       kind: 'block',
       castOn: 4,

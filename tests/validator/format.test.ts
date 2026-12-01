@@ -31,14 +31,6 @@ describe('formatValidationError', () => {
       'Row 1: worked 5 of 6 stitches (1 left unworked). After a bind-off, the stitch left on the right needle counts as the first stitch of the next instruction',
     )
   })
-  it('formats unbalanced-shaping in Korean', () => {
-    const e: ValidationError = { kind: 'unbalanced-shaping', delta: 2, row: 3 }
-    expect(formatValidationError(e, 'ko')).toBe('3단: 코 수가 2만큼 변합니다 (증감 불균형)')
-  })
-  it('formats unbalanced-shaping in English', () => {
-    const e: ValidationError = { kind: 'unbalanced-shaping', delta: 2, row: 3 }
-    expect(formatValidationError(e, 'en')).toBe('Row 3: stitch count changes by 2 (unbalanced shaping)')
-  })
 })
 
 describe('formatValidationErrors', () => {
