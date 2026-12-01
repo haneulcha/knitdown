@@ -71,3 +71,18 @@ describe('standardSymbols bobble', () => {
     expect(svg).not.toContain('<circle')
   })
 })
+
+describe('standardSymbols cable', () => {
+  const front: Stitch = { kind: 'cable', count: 4, direction: 'front' }
+  const back: Stitch = { kind: 'cable', count: 4, direction: 'back' }
+  const lastPathStart = (svg: string) => svg.match(/<path d="M([\d.]+),/g)?.at(-1)
+
+  it('spans one cell per crossed stitch', () => {
+    expect(standardSymbols.cable(front, 0, 0, 16)).toContain('width="64"')
+  })
+
+  it('draws the held-in-front strand on top: C#F leans left (from lower right), C#B leans right', () => {
+    expect(lastPathStart(standardSymbols.cable(front, 0, 0, 16))).toBe('<path d="M61,')
+    expect(lastPathStart(standardSymbols.cable(back, 0, 0, 16))).toBe('<path d="M3,')
+  })
+})

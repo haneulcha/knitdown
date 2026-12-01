@@ -1,5 +1,6 @@
 import type { Stitch } from '../../domain/types.js'
 import type { SymbolSet } from './types.js'
+import { cableCross } from './standard.js'
 
 /** Background rect helper shared by all JIS cell renderers. */
 function bg(x: number, y: number, s: number): string {
@@ -100,22 +101,7 @@ export const jisSymbols: SymbolSet = {
     )
   },
 
-  cable(stitch: Stitch, x: number, y: number, size: number): string {
-    const s = size
-    const cx = x + s / 2
-    const cy = y + s / 2
-    const pad = 3
-    const ctrl1x = cx - s / 4
-    const ctrl2x = cx + s / 4
-    // Curved cable cross — same as standard
-    return (
-      bg(x, y, s) +
-      `<path d="M${x + pad},${y + pad} C${ctrl1x},${cy} ${ctrl2x},${cy} ${x + s - pad},${y + s - pad}" ` +
-      `fill="none" stroke="#333" stroke-width="1.5"/>` +
-      `<path d="M${x + pad},${y + s - pad} C${ctrl1x},${cy} ${ctrl2x},${cy} ${x + s - pad},${y + pad}" ` +
-      `fill="none" stroke="#333" stroke-width="1.5"/>`
-    )
-  },
+  cable: cableCross,
 
   // JIS INTENTIONAL: m1l and m1r use the same upward-chevron glyph (∧).
   // The JIS standard does not distinguish left-leaning from right-leaning

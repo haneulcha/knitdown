@@ -57,6 +57,27 @@ describe('renderSvg', () => {
     expect(renderSvg(block)).toContain('width="48"')
   })
 
+  it('gives a cable one column per stitch it crosses', () => {
+    const cable: Pattern = { kind: 'stitch', value: { kind: 'cable', count: 4, direction: 'front' } }
+    const block: Pattern = {
+      kind: 'block',
+      castOn: 8,
+      rows: [{ kind: 'row', stitches: [knit, knit, cable, knit, knit], side: 'RS', rowNumber: 1 }],
+    }
+    const svg = renderSvg(block)
+    expect(svg).toContain('width="128"')
+    expect(svg).toContain('<rect x="112" y="0"')
+  })
+
+  it('declares a viewBox so the chart can be scaled', () => {
+    const block: Pattern = {
+      kind: 'block',
+      castOn: 2,
+      rows: [{ kind: 'row', stitches: [knit, knit], side: 'RS', rowNumber: 1 }],
+    }
+    expect(renderSvg(block)).toContain('viewBox="0 0 32 16"')
+  })
+
   it('renders knit as empty rect', () => {
     const block: Pattern = {
       kind: 'block',

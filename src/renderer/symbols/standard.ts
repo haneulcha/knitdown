@@ -6,6 +6,28 @@ function bg(x: number, y: number, s: number): string {
   return `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="white" stroke="#999" stroke-width="0.5"/>`
 }
 
+// A cable spans one cell per stitch it crosses. C#F holds stitches in front, so the strand
+// on top runs from lower right to upper left; C#B is the mirror. The white underlay breaks
+// the strand behind so direction reads in one colour.
+export function cableCross(stitch: Stitch, x: number, y: number, size: number): string {
+  const width = size * (stitch.kind === 'cable' ? stitch.count : 1)
+  const pad = 3
+  const top = y + pad
+  const bottom = y + size - pad
+  const strand = (from: number, to: number) => `M${from},${bottom} L${to},${top}`
+  const leansLeft = strand(x + width - pad, x + pad)
+  const leansRight = strand(x + pad, x + width - pad)
+  const [under, over] = stitch.kind === 'cable' && stitch.direction === 'back'
+    ? [leansLeft, leansRight]
+    : [leansRight, leansLeft]
+  return (
+    `<rect x="${x}" y="${y}" width="${width}" height="${size}" fill="white" stroke="#999" stroke-width="0.5"/>` +
+    `<path d="${under}" fill="none" stroke="#333" stroke-width="1.5"/>` +
+    `<path d="${over}" fill="none" stroke="white" stroke-width="4"/>` +
+    `<path d="${over}" fill="none" stroke="#333" stroke-width="1.5"/>`
+  )
+}
+
 export const standardSymbols: SymbolSet = {
   knit(stitch: Stitch, x: number, y: number, size: number): string {
     return bg(x, y, size)
@@ -52,33 +74,7 @@ export const standardSymbols: SymbolSet = {
       `<line x1="${x + pad}" y1="${cy}" x2="${x + size - pad}" y2="${cy}" stroke="#333" stroke-width="1.5"/>`
   },
 
-  cable(stitch: Stitch, x: number, y: number, size: number): string {
-    const pad = 3
-    const cx = x + size / 2
-    const cy = y + size / 2
-    const direction = stitch.kind === 'cable' ? stitch.direction : 'front'
-    const ctrl1x = cx - size / 4
-    const ctrl2x = cx + size / 4
-
-    if (direction === 'front') {
-      return (
-        bg(x, y, size) +
-        `<path d="M${x + pad},${y + pad} C${ctrl1x},${cy} ${ctrl2x},${cy} ${x + size - pad},${y + size - pad}" ` +
-        `fill="none" stroke="#333" stroke-width="1.5"/>` +
-        `<path d="M${x + pad},${y + size - pad} C${ctrl1x},${cy} ${ctrl2x},${cy} ${x + size - pad},${y + pad}" ` +
-        `fill="none" stroke="#333" stroke-width="1.5"/>`
-      )
-    } else {
-      // back: swap the crossing direction
-      return (
-        bg(x, y, size) +
-        `<path d="M${x + pad},${y + size - pad} C${ctrl2x},${cy} ${ctrl1x},${cy} ${x + size - pad},${y + pad}" ` +
-        `fill="none" stroke="#333" stroke-width="1.5"/>` +
-        `<path d="M${x + pad},${y + pad} C${ctrl2x},${cy} ${ctrl1x},${cy} ${x + size - pad},${y + size - pad}" ` +
-        `fill="none" stroke="#333" stroke-width="1.5"/>`
-      )
-    }
-  },
+  cable: cableCross,
 
   m1l(stitch: Stitch, x: number, y: number, size: number): string {
     const pad = 3

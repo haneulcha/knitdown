@@ -4,6 +4,10 @@ import type { ChartStyle } from './symbols/index.js'
 
 const CELL_SIZE = 16
 
+function cellSpan(stitch: Stitch): number {
+  return stitch.kind === 'cable' ? stitch.count : 1
+}
+
 function flattenPattern(pattern: Pattern): Stitch[] {
   switch (pattern.kind) {
     case 'stitch':
@@ -42,7 +46,7 @@ export function renderSvg(pattern: Pattern, style: ChartStyle = 'standard'): str
   const symbols = getSymbolSet(style)
   const rows = pattern.rows.map(flattenPattern)
   const numRows = rows.length
-  const numCols = Math.max(pattern.castOn, ...rows.map((r) => r.length))
+  const numCols = Math.max(pattern.castOn, ...rows.map((r) => r.reduce((n, s) => n + cellSpan(s), 0)))
 
   const width = numCols * CELL_SIZE
   const height = numRows * CELL_SIZE
@@ -56,16 +60,15 @@ export function renderSvg(pattern: Pattern, style: ChartStyle = 'standard'): str
     const visualRow = numRows - 1 - rowIdx
     const y = visualRow * CELL_SIZE
 
-    for (let col = 0; col < stitches.length; col++) {
-      const x = col * CELL_SIZE
-      const stitch = stitches[col]
-      if (stitch === undefined) continue
-      cells.push(symbols[stitch.kind](stitch, x, y, CELL_SIZE))
+    let col = 0
+    for (const stitch of stitches) {
+      cells.push(symbols[stitch.kind](stitch, col * CELL_SIZE, y, CELL_SIZE))
+      col += cellSpan(stitch)
     }
   }
 
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
     cells.join('') +
     `</svg>`
   )
