@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tokenize } from '../../src/parser/lexer.js'
+import { tokenize, tokenizeWithSpans } from '../../src/parser/lexer.js'
 
 describe('tokenize', () => {
   it('tokenizes simple stitches', () => {
@@ -210,5 +210,33 @@ describe('inline cast-on', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.value[0]).toEqual({ kind: 'CABLE', count: 4, direction: 'F' })
+  })
+})
+
+describe('tokenizeWithSpans', () => {
+  const slices = (input: string) => {
+    const r = tokenizeWithSpans(input)
+    if (!r.ok) return expect.unreachable(r.error.message)
+    return r.value.map(({ token, start, end }) => [token.kind, input.slice(start, end)])
+  }
+
+  it('reports where each token sits in the source', () => {
+    expect(slices('CO 4\nRow 1 (RS): k2, C4F // note\n')).toEqual([
+      ['CAST_ON', 'CO 4'],
+      ['ROW', 'Row 1 (RS)'],
+      ['COLON', ':'],
+      ['STITCH', 'k2'],
+      ['COMMA', ','],
+      ['CABLE', 'C4F'],
+      ['EOF', ''],
+    ])
+  })
+
+  it('agrees with tokenize on the tokens themselves', () => {
+    const input = 'Row 1 (RS): *k2, p2* x3, MB'
+    const spans = tokenizeWithSpans(input)
+    const plain = tokenize(input)
+    if (!spans.ok || !plain.ok) return expect.unreachable('lex failed')
+    expect(spans.value.map((s) => s.token)).toEqual(plain.value)
   })
 })

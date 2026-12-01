@@ -1,12 +1,29 @@
 import { Result, ok, err } from '../validator/result.js'
 import { Token, LexerError } from '../domain/types.js'
 
+export type TokenSpan = { readonly token: Token; readonly start: number; readonly end: number }
+
 export function tokenize(input: string): Result<Token[], LexerError> {
+  const result = tokenizeWithSpans(input)
+  return result.ok ? ok(result.value.map((span) => span.token)) : result
+}
+
+export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError> {
   const tokens: Token[] = []
+  const spans: TokenSpan[] = []
   let pos = 0
   let line = 1
+  let tokenStart = 0
 
-  function makeError(message: string): Result<Token[], LexerError> {
+  // Every branch below pushes its token(s) and advances pos, so the tokens added since the
+  // last flush cover [tokenStart, pos).
+  function flushSpans(): void {
+    for (let i = spans.length; i < tokens.length; i++) {
+      spans.push({ token: tokens[i]!, start: tokenStart, end: pos })
+    }
+  }
+
+  function makeError(message: string): Result<TokenSpan[], LexerError> {
     return err({ message, position: pos, line })
   }
 
@@ -24,10 +41,12 @@ export function tokenize(input: string): Result<Token[], LexerError> {
   }
 
   while (pos < input.length) {
+    flushSpans()
     // Skip whitespace and newlines
     skipWhitespace()
     skipNewlines()
     skipWhitespace()
+    tokenStart = pos
 
     if (pos >= input.length) break
 
@@ -236,6 +255,9 @@ export function tokenize(input: string): Result<Token[], LexerError> {
     return makeError(`Unexpected character '${ch}' at position ${pos}`)
   }
 
+  flushSpans()
+  tokenStart = pos
   tokens.push({ kind: 'EOF' })
-  return ok(tokens)
+  flushSpans()
+  return ok(spans)
 }

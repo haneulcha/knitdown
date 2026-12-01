@@ -13,7 +13,8 @@ export type {
 export { STITCH_SIGNATURES, getSignature } from './domain/index.js'
 
 export { parse } from './parser/index.js'
-export { tokenize } from './parser/index.js'
+export { tokenize, tokenizeWithSpans } from './parser/index.js'
+export type { TokenSpan } from './parser/index.js'
 export { parseMetadata } from './parser/index.js'
 
 export { ok, err, isOk, isErr, map, flatMap, collect } from './validator/index.js'
