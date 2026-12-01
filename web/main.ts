@@ -12,6 +12,7 @@ type Labels = {
   readonly format: string
   readonly prose: string
   readonly short: string
+  readonly download: string
   readonly pattern: string
   readonly valid: (stitches: number, rows: number) => string
 }
@@ -26,6 +27,7 @@ const LABELS: Record<Locale, Labels> = {
     format: '글',
     prose: '줄글',
     short: '약식',
+    download: 'SVG 저장',
     pattern: '패턴',
     valid: (stitches, rows) => `✓ 패턴이 유효합니다 (${stitches}코, ${rows}행)`,
   },
@@ -37,6 +39,7 @@ const LABELS: Record<Locale, Labels> = {
     format: 'Text',
     prose: 'Prose',
     short: 'Short',
+    download: 'Save SVG',
     pattern: 'Pattern',
     valid: (stitches, rows) => `✓ Pattern is valid (${stitches} sts, ${rows} rows)`,
   },
@@ -59,6 +62,19 @@ const status = document.querySelector<HTMLParagraphElement>('#status')!
 const chart = document.querySelector<HTMLDivElement>('#chart')!
 const format = document.querySelector<HTMLSelectElement>('#format')!
 const text = document.querySelector<HTMLPreElement>('#text')!
+const download = document.querySelector<HTMLButtonElement>('#download')!
+
+let lastChart: { readonly svg: string; readonly name: string } | null = null
+
+function saveChart(): void {
+  if (!lastChart) return
+  const url = URL.createObjectURL(new Blob([lastChart.svg], { type: 'image/svg+xml' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${lastChart.name.replace(/[\\/:*?"<>|]/g, '_')}.svg`
+  a.click()
+  URL.revokeObjectURL(url)
+}
 
 function showStatus(kind: 'ok' | 'error', text: string): void {
   status.className = kind
@@ -72,6 +88,8 @@ function update(): void {
   if (!parsed.ok) {
     showStatus('error', formatParseError(parsed.error, locale))
     chart.replaceChildren()
+    lastChart = null
+    download.disabled = true
     text.textContent = ''
     return
   }
@@ -87,7 +105,10 @@ function update(): void {
   }
 
   // The SVG only contains renderer-generated markup and numbers, never pattern text.
-  chart.innerHTML = renderSvg(block, style.value as ChartStyle)
+  const svgMarkup = renderSvg(block, style.value as ChartStyle)
+  lastChart = { svg: svgMarkup, name: block.metadata?.name || 'knitt-chart' }
+  download.disabled = false
+  chart.innerHTML = svgMarkup
   const svg = chart.querySelector('svg')
   if (svg) {
     svg.setAttribute('width', String(Number(svg.getAttribute('width')) * Number(zoom.value)))
@@ -98,4 +119,5 @@ function update(): void {
 
 source.value = sample
 for (const el of [source, style, zoom, format, localeSelect]) el.addEventListener('input', update)
+download.addEventListener('click', saveChart)
 update()
