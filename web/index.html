@@ -23,9 +23,9 @@
 <body>
   <header>
     <h1>Knitt</h1>
-    <label>차트 <select id="style"><option value="standard">표준</option><option value="jis">JIS</option></select></label>
-    <label>크기 <select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
-    <label>언어 <select id="locale"><option value="ko">한국어</option><option value="en">English</option></select></label>
+    <label><span data-label="chart">차트</span> <select id="style"><option value="standard" data-label="standard">표준</option><option value="jis">JIS</option></select></label>
+    <label><span data-label="zoom">크기</span> <select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
+    <label><span data-label="language">언어</span> <select id="locale"><option value="ko">한국어</option><option value="en">English</option></select></label>
   </header>
   <main>
     <textarea id="source" spellcheck="false" aria-label="패턴"></textarea>

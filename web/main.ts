@@ -4,6 +4,44 @@ import sample from '../examples/cast-on-inline.knit?raw'
 
 type Locale = 'ko' | 'en'
 
+type Labels = {
+  readonly chart: string
+  readonly standard: string
+  readonly zoom: string
+  readonly language: string
+  readonly pattern: string
+  readonly valid: (stitches: number, rows: number) => string
+}
+type TextLabel = Exclude<keyof Labels, 'valid'>
+
+const LABELS: Record<Locale, Labels> = {
+  ko: {
+    chart: '차트',
+    standard: '표준',
+    zoom: '크기',
+    language: '언어',
+    pattern: '패턴',
+    valid: (stitches, rows) => `✓ 패턴이 유효합니다 (${stitches}코, ${rows}행)`,
+  },
+  en: {
+    chart: 'Chart',
+    standard: 'Standard',
+    zoom: 'Size',
+    language: 'Language',
+    pattern: 'Pattern',
+    valid: (stitches, rows) => `✓ Pattern is valid (${stitches} sts, ${rows} rows)`,
+  },
+}
+
+function applyLabels(locale: Locale): void {
+  const labels = LABELS[locale]
+  document.documentElement.lang = locale
+  for (const el of document.querySelectorAll<HTMLElement>('[data-label]')) {
+    el.textContent = labels[el.dataset.label as TextLabel]
+  }
+  source.setAttribute('aria-label', labels.pattern)
+}
+
 const source = document.querySelector<HTMLTextAreaElement>('#source')!
 const style = document.querySelector<HTMLSelectElement>('#style')!
 const localeSelect = document.querySelector<HTMLSelectElement>('#locale')!
@@ -19,6 +57,7 @@ function showStatus(kind: 'ok' | 'error', text: string): void {
 
 function update(): void {
   const locale = localeSelect.value as Locale
+  applyLabels(locale)
   const parsed = parse(source.value)
   if (!parsed.ok) {
     showStatus('error', formatParseError(parsed.error, locale))
@@ -32,7 +71,7 @@ function update(): void {
   const valid = validateBlock(block)
   if (valid.ok) {
     const rows = computeStats(block).totalRows
-    showStatus('ok', locale === 'ko' ? `✓ 패턴이 유효합니다 (${block.castOn}코, ${rows}행)` : `✓ Pattern is valid (${block.castOn} sts, ${rows} rows)`)
+    showStatus('ok', LABELS[locale].valid(block.castOn, rows))
   } else {
     showStatus('error', formatValidationErrors(valid.error, locale))
   }
