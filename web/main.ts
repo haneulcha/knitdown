@@ -119,14 +119,18 @@ function showStatus(kind: 'ok' | 'error', text: string): void {
   status.textContent = text
 }
 
+function drawEditor(errorRows: ReadonlySet<number>): void {
+  // The trailing newline keeps an empty last line as tall as the textarea's.
+  backdrop.innerHTML = highlightHtml(source.value, errorRows) + '\n'
+  source.style.height = 'auto'
+  source.style.height = `${source.scrollHeight}px`
+}
+
 function update(): void {
   const locale = localeSelect.value as Locale
   applyLabels(locale)
   history.replaceState(null, '', HASH_KEY + encodePattern(source.value))
-  // The trailing newline keeps an empty last line as tall as the textarea's.
-  backdrop.innerHTML = highlightHtml(source.value) + '\n'
-  source.style.height = 'auto'
-  source.style.height = `${source.scrollHeight}px`
+  drawEditor(new Set())
   const parsed = parse(source.value)
   if (!parsed.ok) {
     showStatus('error', formatParseError(parsed.error, locale))
@@ -145,6 +149,7 @@ function update(): void {
     showStatus('ok', LABELS[locale].valid(block.castOn, rows))
   } else {
     showStatus('error', formatValidationErrors(valid.error, locale))
+    drawEditor(new Set(valid.error.map((e) => (e.kind === 'insufficient-stitches' ? e.location.row : e.row))))
   }
 
   // The SVG only contains renderer-generated markup and numbers, never pattern text.

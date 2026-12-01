@@ -26,12 +26,16 @@ function headerEnd(source: string): number {
   return lineEnd === -1 ? source.length : lineEnd + 1
 }
 
-// On a lexer error, highlight what lexes before the bad character and leave the rest plain.
-function lexSpans(body: string): readonly TokenSpan[] {
+type Lexed = { readonly bodyStart: number; readonly spans: readonly TokenSpan[]; readonly errorAt: number | null }
+
+// On a lexer error, keep what lexes before the bad character and remember where it is.
+function lex(source: string): Lexed {
+  const bodyStart = headerEnd(source)
+  const body = source.slice(bodyStart)
   const result = tokenizeWithSpans(body)
-  if (result.ok) return result.value
+  if (result.ok) return { bodyStart, spans: result.value, errorAt: null }
   const prefix = tokenizeWithSpans(body.slice(0, result.error.position))
-  return prefix.ok ? prefix.value : []
+  return { bodyStart, spans: prefix.ok ? prefix.value : [], errorAt: bodyStart + result.error.position }
 }
 
 function plainOrComments(text: string): Segment[] {
@@ -47,10 +51,10 @@ function plainOrComments(text: string): Segment[] {
 }
 
 export function highlightSegments(source: string): Segment[] {
-  const bodyStart = headerEnd(source)
+  const { bodyStart, spans } = lex(source)
   const segments: Segment[] = bodyStart > 0 ? [{ text: source.slice(0, bodyStart), cls: 'meta' }] : []
   let cursor = bodyStart
-  for (const { token, start, end } of lexSpans(source.slice(bodyStart))) {
+  for (const { token, start, end } of spans) {
     if (start === end) continue
     segments.push(...plainOrComments(source.slice(cursor, bodyStart + start)))
     segments.push({ text: source.slice(bodyStart + start, bodyStart + end), cls: TOKEN_CLASS[token.kind] })
@@ -64,8 +68,35 @@ function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-export function highlightHtml(source: string): string {
-  return highlightSegments(source)
-    .map(({ text, cls }) => (cls ? `<span class="hl-${cls}">${escapeHtml(text)}</span>` : escapeHtml(text)))
-    .join('')
+function lineOf(source: string, offset: number): number {
+  let line = 0
+  for (let i = source.indexOf('\n'); i !== -1 && i < offset; i = source.indexOf('\n', i + 1)) line++
+  return line
+}
+
+function errorLines(source: string, errorRows: ReadonlySet<number>): Set<number> {
+  const { bodyStart, spans, errorAt } = lex(source)
+  const lines = new Set<number>()
+  for (const { token, start } of spans) {
+    if (token.kind === 'ROW' && token.number !== undefined && errorRows.has(token.number)) {
+      lines.add(lineOf(source, bodyStart + start))
+    }
+  }
+  if (errorAt !== null) lines.add(lineOf(source, errorAt))
+  return lines
+}
+
+// Rendered line by line so a failing row can be marked as a whole line.
+export function highlightHtml(source: string, errorRows: ReadonlySet<number> = new Set()): string {
+  const marked = errorLines(source, errorRows)
+  const lines: string[][] = [[]]
+  for (const { text, cls } of highlightSegments(source)) {
+    text.split('\n').forEach((part, i) => {
+      if (i > 0) lines.push([])
+      if (part) lines.at(-1)!.push(cls ? `<span class="hl-${cls}">${escapeHtml(part)}</span>` : escapeHtml(part))
+    })
+  }
+  return lines
+    .map((parts, i) => (marked.has(i) ? `<span class="hl-error">${parts.join('')}</span>` : parts.join('')))
+    .join('\n')
 }

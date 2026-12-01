@@ -39,3 +39,24 @@ describe('highlightHtml', () => {
     expect(highlightHtml('// <b>&')).toContain('&lt;b&gt;&amp;')
   })
 })
+
+describe('highlightHtml error lines', () => {
+  const lines = (html: string) => html.split('\n')
+
+  it('marks the source line of each failing row number', () => {
+    const html = highlightHtml('CO 2\nRow 1 (RS): k1\nRow 2 (WS): p2', new Set([1]))
+    expect(lines(html)[1]).toMatch(/^<span class="hl-error">/)
+    expect(lines(html)[2]).not.toContain('hl-error')
+  })
+
+  it('finds rows below a metadata header', () => {
+    const html = highlightHtml('---\ncast-on: 2\n---\nRow 1 (RS): k2\nRow 2 (WS): p1', new Set([2]))
+    expect(lines(html)[4]).toMatch(/^<span class="hl-error">/)
+  })
+
+  it('marks the line of a character the lexer rejects', () => {
+    const html = highlightHtml('CO 2\nRow 1 (RS): k2\nRow 2 (WS): zz')
+    expect(lines(html)[2]).toMatch(/^<span class="hl-error">/)
+    expect(lines(html)[1]).not.toContain('hl-error')
+  })
+})
