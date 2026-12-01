@@ -17,7 +17,7 @@
     #status.error { background: #fdecea; color: #b71c1c; }
     #chart { overflow: auto; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px; margin-bottom: 12px; }
     #chart svg { display: block; }
-    #prose { white-space: pre-wrap; font-size: 14px; line-height: 1.6; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin: 0; }
+    #text { white-space: pre-wrap; font-size: 14px; line-height: 1.6; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin: 0; }
   </style>
 </head>
 <body>
@@ -25,6 +25,7 @@
     <h1>Knitt</h1>
     <label><span data-label="chart">차트</span> <select id="style"><option value="standard" data-label="standard">표준</option><option value="jis">JIS</option></select></label>
     <label><span data-label="zoom">크기</span> <select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
+    <label><span data-label="format">글</span> <select id="format"><option value="prose" data-label="prose">줄글</option><option value="short" data-label="short">약식</option></select></label>
     <label><span data-label="language">언어</span> <select id="locale"><option value="ko">한국어</option><option value="en">English</option></select></label>
   </header>
   <main>
@@ -32,7 +33,7 @@
     <section aria-live="polite">
       <p id="status"></p>
       <div id="chart"></div>
-      <pre id="prose"></pre>
+      <pre id="text"></pre>
     </section>
   </main>
   <script type="module" src="./main.ts"></script>

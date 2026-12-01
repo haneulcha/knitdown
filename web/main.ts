@@ -1,5 +1,5 @@
 import { parse, validateBlock, formatParseError, formatValidationErrors, renderSvg, renderText, computeStats } from '../src/index.js'
-import type { ChartStyle, Pattern } from '../src/index.js'
+import type { ChartStyle, Pattern, TextStyle } from '../src/index.js'
 import sample from '../examples/cast-on-inline.knit?raw'
 
 type Locale = 'ko' | 'en'
@@ -9,6 +9,9 @@ type Labels = {
   readonly standard: string
   readonly zoom: string
   readonly language: string
+  readonly format: string
+  readonly prose: string
+  readonly short: string
   readonly pattern: string
   readonly valid: (stitches: number, rows: number) => string
 }
@@ -20,6 +23,9 @@ const LABELS: Record<Locale, Labels> = {
     standard: '표준',
     zoom: '크기',
     language: '언어',
+    format: '글',
+    prose: '줄글',
+    short: '약식',
     pattern: '패턴',
     valid: (stitches, rows) => `✓ 패턴이 유효합니다 (${stitches}코, ${rows}행)`,
   },
@@ -28,6 +34,9 @@ const LABELS: Record<Locale, Labels> = {
     standard: 'Standard',
     zoom: 'Size',
     language: 'Language',
+    format: 'Text',
+    prose: 'Prose',
+    short: 'Short',
     pattern: 'Pattern',
     valid: (stitches, rows) => `✓ Pattern is valid (${stitches} sts, ${rows} rows)`,
   },
@@ -48,7 +57,8 @@ const localeSelect = document.querySelector<HTMLSelectElement>('#locale')!
 const zoom = document.querySelector<HTMLSelectElement>('#zoom')!
 const status = document.querySelector<HTMLParagraphElement>('#status')!
 const chart = document.querySelector<HTMLDivElement>('#chart')!
-const prose = document.querySelector<HTMLPreElement>('#prose')!
+const format = document.querySelector<HTMLSelectElement>('#format')!
+const text = document.querySelector<HTMLPreElement>('#text')!
 
 function showStatus(kind: 'ok' | 'error', text: string): void {
   status.className = kind
@@ -62,7 +72,7 @@ function update(): void {
   if (!parsed.ok) {
     showStatus('error', formatParseError(parsed.error, locale))
     chart.replaceChildren()
-    prose.textContent = ''
+    text.textContent = ''
     return
   }
   if (parsed.value.kind !== 'block') return
@@ -83,9 +93,9 @@ function update(): void {
     svg.setAttribute('width', String(Number(svg.getAttribute('width')) * Number(zoom.value)))
     svg.setAttribute('height', String(Number(svg.getAttribute('height')) * Number(zoom.value)))
   }
-  prose.textContent = renderText(block, locale, 'prose')
+  text.textContent = renderText(block, locale, format.value as TextStyle)
 }
 
 source.value = sample
-for (const el of [source, style, zoom, localeSelect]) el.addEventListener('input', update)
+for (const el of [source, style, zoom, format, localeSelect]) el.addEventListener('input', update)
 update()
