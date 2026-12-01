@@ -2,6 +2,7 @@ import { Result, ok, err } from '../validator/result.js'
 import { Token, Pattern, Stitch, ParseError } from '../domain/types.js'
 import { tokenize } from './lexer.js'
 import { parseMetadata } from './metadata.js'
+import { paletteOf } from '../domain/colors.js'
 
 type TokenStream = {
   tokens: Token[]
@@ -52,6 +53,24 @@ function mapFixedStitch(stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' |
   }
 }
 
+type StitchNode = Pattern & { kind: 'stitch' }
+
+function colored(stream: TokenStream, node: StitchNode): StitchNode {
+  const next = peek(stream)
+  if (next.kind !== 'COLOR') return node
+  advance(stream)
+  return { ...node, color: next.color }
+}
+
+function colorsUsed(pattern: Pattern): string[] {
+  switch (pattern.kind) {
+    case 'stitch': return pattern.color ? [pattern.color] : []
+    case 'repeat': return pattern.body.flatMap(colorsUsed)
+    case 'row': return pattern.stitches.flatMap(colorsUsed)
+    case 'block': return pattern.rows.flatMap(colorsUsed)
+  }
+}
+
 function parsePatternList(stream: TokenStream): Result<Pattern[], ParseError> {
   const items: Pattern[] = []
 
@@ -77,35 +96,21 @@ function parsePatternList(stream: TokenStream): Result<Pattern[], ParseError> {
 
     if (token.kind === 'STITCH') {
       advance(stream)
-      const stitchValue = mapStitchKind(token.stitch)
-      if (token.count > 1) {
-        items.push({
-          kind: 'repeat',
-          body: [{ kind: 'stitch', value: stitchValue }],
-          times: token.count,
-        })
-      } else {
-        items.push({ kind: 'stitch', value: stitchValue })
-      }
+      const node = colored(stream, { kind: 'stitch', value: mapStitchKind(token.stitch) })
+      items.push(token.count > 1 ? { kind: 'repeat', body: [node], times: token.count } : node)
       continue
     }
 
     if (token.kind === 'FIXED_STITCH') {
       advance(stream)
-      items.push({ kind: 'stitch', value: mapFixedStitch(token.stitch) })
+      items.push(colored(stream, { kind: 'stitch', value: mapFixedStitch(token.stitch) }))
       continue
     }
 
     if (token.kind === 'CABLE') {
       advance(stream)
-      items.push({
-        kind: 'stitch',
-        value: {
-          kind: 'cable',
-          count: token.count,
-          direction: token.direction === 'F' ? 'front' : 'back',
-        },
-      })
+      const direction = token.direction === 'F' ? 'front' : 'back'
+      items.push(colored(stream, { kind: 'stitch', value: { kind: 'cable', count: token.count, direction } }))
       continue
     }
 
@@ -207,5 +212,8 @@ export function parse(input: string): Result<Pattern, ParseError> {
   }
 
   const castOn = headerCastOn ?? inlineCastOn ?? 0
+  const palette = paletteOf(metadata ?? undefined)
+  const unknown = rows.flatMap(colorsUsed).find((c) => !(c in palette))
+  if (unknown) return err({ message: `unknown color '${unknown}' (palette: ${Object.keys(palette).join(', ')})` })
   return ok(metadata ? { kind: 'block', rows, castOn, metadata } : { kind: 'block', rows, castOn })
 }

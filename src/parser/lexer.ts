@@ -70,6 +70,14 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       continue
     }
 
+    // Colour letter after a stitch: "@B"
+    const colorMatch = input.slice(pos).match(/^@([A-Z])/)
+    if (colorMatch) {
+      tokens.push({ kind: 'COLOR', color: colorMatch[1]! })
+      pos += colorMatch[0].length
+      continue
+    }
+
     // Comma
     if (ch === ',') {
       tokens.push({ kind: 'COMMA' })

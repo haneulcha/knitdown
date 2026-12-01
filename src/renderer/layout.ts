@@ -2,6 +2,7 @@ import type { Pattern, Stitch, StitchKind } from '../domain/types.js'
 
 export type ChartCell = {
   readonly stitch: Stitch
+  readonly color?: string
   readonly row: number
   readonly col: number
   readonly span: number
@@ -32,10 +33,12 @@ export function cellSpan(stitch: Stitch): number {
   return stitch.kind === 'cable' ? stitch.count : 1
 }
 
-function expand(pattern: Pattern): Stitch[] {
+type Worked = { readonly stitch: Stitch; readonly color?: string }
+
+function expand(pattern: Pattern): Worked[] {
   switch (pattern.kind) {
     case 'stitch':
-      return [pattern.value]
+      return [pattern.color ? { stitch: pattern.value, color: pattern.color } : { stitch: pattern.value }]
     case 'repeat':
       return Array.from({ length: pattern.times }, () => pattern.body.flatMap(expand)).flat()
     case 'row':
@@ -53,13 +56,14 @@ export function layoutChart(block: Pattern & { kind: 'block' }): ChartLayout {
   block.rows.forEach((row, rowIndex) => {
     if (row.kind !== 'row') return
     const stitches = expand(row)
-    const width = stitches.reduce((n, s) => n + cellSpan(s), 0)
+    const width = stitches.reduce((n, w) => n + cellSpan(w.stitch), 0)
     columns = Math.max(columns, width)
     let col = row.side === 'RS' ? width : 0
-    for (const stitch of stitches) {
+    for (const { stitch, color } of stitches) {
       const span = cellSpan(stitch)
       if (row.side === 'RS') col -= span
-      cells.push({ stitch: asSeenFromRightSide(stitch, row.side), row: rowIndex, col, span })
+      const shown = asSeenFromRightSide(stitch, row.side)
+      cells.push(color ? { stitch: shown, color, row: rowIndex, col, span } : { stitch: shown, row: rowIndex, col, span })
       if (row.side === 'WS') col += span
     }
   })

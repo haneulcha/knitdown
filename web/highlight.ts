@@ -8,6 +8,7 @@ const TOKEN_CLASS: Record<Token['kind'], string | null> = {
   STITCH: 'stitch',
   FIXED_STITCH: 'stitch',
   CAST_ON: 'cast-on',
+  COLOR: 'color',
   CABLE: 'cable',
   REPEAT_START: 'repeat',
   REPEAT_END: 'repeat',

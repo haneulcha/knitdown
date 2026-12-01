@@ -11,7 +11,7 @@ export type Stitch =
 // === Pattern AST ===
 
 export type Pattern =
-  | { readonly kind: 'stitch'; readonly value: Stitch }
+  | { readonly kind: 'stitch'; readonly value: Stitch; readonly color?: string }
   | { readonly kind: 'repeat'; readonly body: Pattern[]; readonly times: number }
   | { readonly kind: 'row'; readonly stitches: Pattern[]; readonly side: 'RS' | 'WS'; readonly rowNumber?: number }
   | { readonly kind: 'block'; readonly rows: Pattern[]; readonly castOn: number; readonly metadata?: PatternMetadata }
@@ -46,6 +46,7 @@ export type PatternMetadata = {
   readonly castOn?: number
   readonly gauge?: string
   readonly yarn?: string
+  readonly colors?: Readonly<Record<string, string>>
 }
 
 export type MetadataError = {
@@ -60,6 +61,7 @@ export type Token =
   | { readonly kind: 'STITCH'; readonly stitch: 'k' | 'p' | 'sl' | 'bo' | 'pu'; readonly count: number }
   | { readonly kind: 'FIXED_STITCH'; readonly stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'mb' }
   | { readonly kind: 'CAST_ON'; readonly count: number }
+  | { readonly kind: 'COLOR'; readonly color: string }
   | { readonly kind: 'CABLE'; readonly count: number; readonly direction: 'F' | 'B' }
   | { readonly kind: 'REPEAT_START' }
   | { readonly kind: 'REPEAT_END' }

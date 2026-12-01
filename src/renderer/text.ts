@@ -2,6 +2,10 @@ import type { Pattern, Stitch } from '../domain/types.js'
 
 type Locale = 'ko' | 'en'
 
+function withColor(node: Pattern, text: string): string {
+  return node.kind === 'stitch' && node.color ? `${text} (${node.color})` : text
+}
+
 function stitchNameKo(stitch: Stitch): string {
   switch (stitch.kind) {
     case 'knit': return '겉뜨기'
@@ -47,8 +51,7 @@ function stitchAbbrEn(stitch: Stitch): string {
 function renderPattern(pattern: Pattern, locale: Locale): string {
   switch (pattern.kind) {
     case 'stitch': {
-      if (locale === 'ko') return stitchNameKo(pattern.value)
-      return stitchAbbrEn(pattern.value)
+      return withColor(pattern, locale === 'ko' ? stitchNameKo(pattern.value) : stitchAbbrEn(pattern.value))
     }
 
     case 'repeat': {
@@ -58,10 +61,10 @@ function renderPattern(pattern: Pattern, locale: Locale): string {
       if (body.length === 1 && firstNode !== undefined && firstNode.kind === 'stitch') {
         if (locale === 'ko') {
           const name = stitchNameKo(firstNode.value)
-          return `${name} ${times}코`
+          return withColor(firstNode, `${name} ${times}코`)
         } else {
           const abbr = stitchAbbrEn(firstNode.value)
-          return `${abbr}${times}`
+          return withColor(firstNode, `${abbr}${times}`)
         }
       }
       // Multi-stitch repeat
@@ -117,8 +120,7 @@ function stitchNameProseEn(stitch: Stitch): string {
 function renderRepeatBodyItemProse(pattern: Pattern, locale: Locale): string {
   switch (pattern.kind) {
     case 'stitch': {
-      if (locale === 'ko') return stitchNameKo(pattern.value)
-      return stitchNameProseEn(pattern.value)
+      return withColor(pattern, locale === 'ko' ? stitchNameKo(pattern.value) : stitchNameProseEn(pattern.value))
     }
     case 'repeat': {
       const { body, times } = pattern
@@ -126,10 +128,10 @@ function renderRepeatBodyItemProse(pattern: Pattern, locale: Locale): string {
       if (body.length === 1 && firstNode !== undefined && firstNode.kind === 'stitch') {
         if (locale === 'ko') {
           const name = stitchNameKo(firstNode.value)
-          return `${name} ${times}코`
+          return withColor(firstNode, `${name} ${times}코`)
         } else {
           const name = stitchNameProseEn(firstNode.value)
-          return `${name} ${times}`
+          return withColor(firstNode, `${name} ${times}`)
         }
       }
       const inner = body.map(p => renderRepeatBodyItemProse(p, locale)).join(', ')
@@ -174,8 +176,7 @@ function renderRowBodyProse(items: Pattern[], locale: Locale): string {
 function renderPatternProse(pattern: Pattern, locale: Locale): string {
   switch (pattern.kind) {
     case 'stitch': {
-      if (locale === 'ko') return stitchNameKo(pattern.value)
-      return stitchNameProseEn(pattern.value)
+      return withColor(pattern, locale === 'ko' ? stitchNameKo(pattern.value) : stitchNameProseEn(pattern.value))
     }
 
     case 'repeat': {
@@ -184,10 +185,10 @@ function renderPatternProse(pattern: Pattern, locale: Locale): string {
       if (body.length === 1 && firstNode !== undefined && firstNode.kind === 'stitch') {
         if (locale === 'ko') {
           const name = stitchNameKo(firstNode.value)
-          return `${name} ${times}코를 뜹니다.`
+          return withColor(firstNode, `${name} ${times}코를 뜹니다.`)
         } else {
           const name = stitchNameProseEn(firstNode.value)
-          return `${name} ${times}.`
+          return withColor(firstNode, `${name} ${times}.`)
         }
       }
       // Multi-stitch repeat: render body items as fragments

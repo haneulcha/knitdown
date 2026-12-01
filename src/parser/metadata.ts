@@ -28,6 +28,7 @@ export function parseMetadata(
   let castOn: number | undefined
   let gauge: string | undefined
   let yarn: string | undefined
+  let colors: Record<string, string> | undefined
 
   for (let i = 0; i < headerLines.length; i++) {
     const line = headerLines[i]!.trim()
@@ -47,9 +48,19 @@ export function parseMetadata(
         break
       case 'gauge': gauge = value; break
       case 'yarn': yarn = value; break
+      case 'colors': {
+        colors = {}
+        for (const entry of value.split(',')) {
+          // Colours end up in SVG attributes, so only plain hex values are accepted.
+          const m = entry.trim().match(/^([A-Z])=(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})$/)
+          if (!m) return err({ message: `colors entry must look like B=#8b1e3f, got '${entry.trim()}'`, line: i + 2 })
+          colors[m[1]!] = m[2]!
+        }
+        break
+      }
     }
   }
 
   const rest = lines.slice(closingIndex + 1).join('\n').trimStart()
-  return ok({ metadata: { name, castOn, gauge, yarn }, rest })
+  return ok({ metadata: { name, castOn, gauge, yarn, colors }, rest })
 }
