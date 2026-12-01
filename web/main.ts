@@ -1,6 +1,7 @@
 import { parse, validateBlock, formatParseError, formatValidationErrors, renderSvg, renderText, computeStats } from '../src/index.js'
 import type { ChartStyle, Pattern, TextStyle } from '../src/index.js'
 import sample from '../examples/cast-on-inline.knit?raw'
+import { highlightHtml } from './highlight.js'
 
 type Locale = 'ko' | 'en'
 
@@ -64,6 +65,7 @@ function applyLabels(locale: Locale): void {
 }
 
 const source = document.querySelector<HTMLTextAreaElement>('#source')!
+const backdrop = document.querySelector<HTMLPreElement>('#backdrop')!
 const style = document.querySelector<HTMLSelectElement>('#style')!
 const localeSelect = document.querySelector<HTMLSelectElement>('#locale')!
 const zoom = document.querySelector<HTMLSelectElement>('#zoom')!
@@ -121,6 +123,10 @@ function update(): void {
   const locale = localeSelect.value as Locale
   applyLabels(locale)
   history.replaceState(null, '', HASH_KEY + encodePattern(source.value))
+  // The trailing newline keeps an empty last line as tall as the textarea's.
+  backdrop.innerHTML = highlightHtml(source.value) + '\n'
+  source.style.height = 'auto'
+  source.style.height = `${source.scrollHeight}px`
   const parsed = parse(source.value)
   if (!parsed.ok) {
     showStatus('error', formatParseError(parsed.error, locale))
