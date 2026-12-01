@@ -8,6 +8,7 @@ type Locale = 'ko' | 'en'
 type Labels = {
   readonly chart: string
   readonly standard: string
+  readonly fabric: string
   readonly zoom: string
   readonly language: string
   readonly format: string
@@ -26,6 +27,7 @@ const LABELS: Record<Locale, Labels> = {
   ko: {
     chart: '차트',
     standard: '표준',
+    fabric: '편물',
     zoom: '크기',
     language: '언어',
     format: '글',
@@ -41,6 +43,7 @@ const LABELS: Record<Locale, Labels> = {
   en: {
     chart: 'Chart',
     standard: 'Standard',
+    fabric: 'Fabric',
     zoom: 'Size',
     language: 'Language',
     format: 'Text',
