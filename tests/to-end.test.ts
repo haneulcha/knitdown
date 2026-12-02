@@ -40,3 +40,10 @@ describe('to end', () => {
     expect(parse('CO 8\nRow 1 (RS): *k to end* x2').ok).toBe(false)
   })
 })
+
+describe('to-end errors point at their row', () => {
+  it('carries the row number so editors can mark the line', () => {
+    const r = parse('CO 10\nRow 1 (RS): k10\nRow 2 (WS): *k2, p2* to end')
+    expect(!r.ok && r.error.row).toBe(2)
+  })
+})

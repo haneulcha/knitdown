@@ -252,14 +252,14 @@ function resolveToEnd(rows: readonly Pattern[], castOn: number): Result<Pattern[
       continue
     }
     const open = row.stitches.filter(isToEnd)
-    if (open.length > 1) return err({ message: `row ${row.rowNumber}: only one "to end" per row` })
+    if (open.length > 1) return err({ message: `row ${row.rowNumber}: only one "to end" per row`, row: row.rowNumber })
     let done = row
     const toEnd = open[0]
     if (toEnd) {
       const left = needle.available - workOf(row.stitches.filter((s) => !isToEnd(s))).consumes
       const unit = workOf(toEnd.body).consumes
       if (unit === 0 || left < 0 || left % unit !== 0) {
-        return err({ message: `row ${row.rowNumber}: the "to end" repeat takes ${unit} sts but ${left} sts remain` })
+        return err({ message: `row ${row.rowNumber}: the "to end" repeat takes ${unit} sts but ${left} sts remain`, row: row.rowNumber })
       }
       done = { ...row, stitches: row.stitches.map((s) => (isToEnd(s) ? { ...s, times: left / unit } : s)) }
     }

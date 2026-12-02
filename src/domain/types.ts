@@ -89,4 +89,5 @@ export type LexerError = {
 export type ParseError = {
   readonly message: string
   readonly token?: Token
+  readonly row?: number
 }

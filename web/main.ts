@@ -137,6 +137,7 @@ function update(): void {
   const parsed = parse(source.value)
   if (!parsed.ok) {
     showStatus('error', formatParseError(parsed.error, locale))
+    if (parsed.error.row !== undefined) drawEditor(new Set([parsed.error.row]))
     chart.replaceChildren()
     lastChart = null
     download.disabled = true
