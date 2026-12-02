@@ -79,6 +79,14 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       continue
     }
 
+    // "to end": repeat the preceding stitch or group until the row runs out
+    const toEndMatch = input.slice(pos).match(/^to\s+end\b/)
+    if (toEndMatch) {
+      tokens.push({ kind: 'TO_END' })
+      pos += toEndMatch[0].length
+      continue
+    }
+
     // Repeat earlier rows: "rep rows 1-2", "repeat row 3", "rep rnds 1-4"
     const repRowsMatch = input.slice(pos).match(/^rep(?:eat)?\s+(?:rows?|rnds?)\s+(\d+)(?:\s*-\s*(\d+))?/)
     if (repRowsMatch) {
@@ -115,7 +123,7 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       // Lookahead: if this '*' is followed by optional whitespace then 'xN', it's a REPEAT_END
       // followed by a TIMES token. Otherwise it's a REPEAT_START.
       const afterStar = input.slice(pos + 1)
-      const closingMatch = afterStar.match(/^[ \t]*x(\d+)/)
+      const closingMatch = afterStar.match(/^[ \t]*(x\d+|to\s+end\b)/)
       if (closingMatch) {
         tokens.push({ kind: 'REPEAT_END' })
         pos++ // consume the '*'

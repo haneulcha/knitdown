@@ -3,6 +3,15 @@ import { Token, Pattern, Stitch, ParseError, RowSide, TurnMethod } from '../doma
 import { tokenize } from './lexer.js'
 import { parseMetadata } from './metadata.js'
 import { paletteOf } from '../domain/colors.js'
+import { workOf } from '../domain/signatures.js'
+import { nextNeedle } from '../domain/needle.js'
+import type { NeedleState } from '../domain/needle.js'
+
+// Marks a "to end" repeat while parsing; resolveToEnd replaces it with a real count before
+// parse() returns, so it never reaches callers.
+const TO_END = -1
+
+const isToEnd = (p: Pattern): p is Pattern & { kind: 'repeat' } => p.kind === 'repeat' && p.times === TO_END
 
 type TokenStream = {
   tokens: Token[]
@@ -87,6 +96,14 @@ function parsePatternList(stream: TokenStream): Result<Pattern[], ParseError> {
       break
     }
 
+    if (token.kind === 'TO_END') {
+      advance(stream)
+      const last = items.pop()
+      if (!last) return err({ message: '"to end" needs a stitch or *group* before it', token })
+      items.push({ kind: 'repeat', body: last.kind === 'repeat' && last.times === 1 ? last.body : [last], times: TO_END })
+      continue
+    }
+
     // Skip commas
     if (token.kind === 'COMMA') {
       advance(stream)
@@ -126,6 +143,7 @@ function parsePatternList(stream: TokenStream): Result<Pattern[], ParseError> {
 
       const endResult = consume(stream, 'REPEAT_END')
       if (!endResult.ok) return endResult
+      if (bodyResult.value.some(isToEnd)) return err({ message: '"to end" cannot be inside a repeat', token })
 
       // Optional TIMES token
       let times = 1
@@ -224,6 +242,34 @@ function repeatRows(
   return ok(rowNumbers(rowToken).map((n, i) => ({ ...sources[i % sources.length]!, rowNumber: n })))
 }
 
+// Turns each "to end" into a concrete count from the stitches the row can reach, row by row.
+function resolveToEnd(rows: readonly Pattern[], castOn: number): Result<Pattern[], ParseError> {
+  let needle: NeedleState = { available: castOn, behind: 0 }
+  const resolved: Pattern[] = []
+  for (const row of rows) {
+    if (row.kind !== 'row') {
+      resolved.push(row)
+      continue
+    }
+    const open = row.stitches.filter(isToEnd)
+    if (open.length > 1) return err({ message: `row ${row.rowNumber}: only one "to end" per row` })
+    let done = row
+    const toEnd = open[0]
+    if (toEnd) {
+      const left = needle.available - workOf(row.stitches.filter((s) => !isToEnd(s))).consumes
+      const unit = workOf(toEnd.body).consumes
+      if (unit === 0 || left < 0 || left % unit !== 0) {
+        return err({ message: `row ${row.rowNumber}: the "to end" repeat takes ${unit} sts but ${left} sts remain` })
+      }
+      done = { ...row, stitches: row.stitches.map((s) => (isToEnd(s) ? { ...s, times: left / unit } : s)) }
+    }
+    resolved.push(done)
+    const work = workOf(done.stitches)
+    needle = nextNeedle(needle, { consumed: work.consumes, produced: work.produces, turned: Boolean(done.turn) })
+  }
+  return ok(resolved)
+}
+
 function parseBlock(stream: TokenStream): Result<{ rows: Pattern[]; castOn?: number }, ParseError> {
   const rows: Pattern[] = []
 
@@ -271,8 +317,10 @@ export function parse(input: string): Result<Pattern, ParseError> {
   }
 
   const castOn = headerCastOn ?? inlineCastOn ?? 0
+  const resolvedRows = resolveToEnd(rows, castOn)
+  if (!resolvedRows.ok) return resolvedRows
   const palette = paletteOf(metadata ?? undefined)
-  const unknown = rows.flatMap(colorsUsed).find((c) => !(c in palette))
+  const unknown = resolvedRows.value.flatMap(colorsUsed).find((c) => !(c in palette))
   if (unknown) return err({ message: `unknown color '${unknown}' (palette: ${Object.keys(palette).join(', ')})` })
-  return ok(metadata ? { kind: 'block', rows, castOn, metadata } : { kind: 'block', rows, castOn })
+  return ok(metadata ? { kind: 'block', rows: resolvedRows.value, castOn, metadata } : { kind: 'block', rows: resolvedRows.value, castOn })
 }

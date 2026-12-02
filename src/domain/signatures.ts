@@ -1,4 +1,4 @@
-import type { Stitch, StitchKind, StitchSignature } from './types.js'
+import type { Pattern, Stitch, StitchKind, StitchSignature } from './types.js'
 
 export const STITCH_SIGNATURES: Record<Exclude<StitchKind, 'cable'>, StitchSignature> = {
   knit:        { consumes: 1, produces: 1, delta: 0 },
@@ -21,6 +21,24 @@ export const STITCH_SIGNATURES: Record<Exclude<StitchKind, 'cable'>, StitchSigna
   s2kp:        { consumes: 3, produces: 1, delta: -2 },
   ktbl:        { consumes: 1, produces: 1, delta: 0 },
   ptbl:        { consumes: 1, produces: 1, delta: 0 },
+}
+
+// Total stitches a sequence takes from the left needle and puts on the right one.
+export function workOf(patterns: readonly Pattern[]): { consumes: number; produces: number } {
+  let consumes = 0
+  let produces = 0
+  for (const p of patterns) {
+    if (p.kind === 'stitch') {
+      const sig = getSignature(p.value)
+      consumes += sig.consumes
+      produces += sig.produces
+    } else if (p.kind === 'repeat') {
+      const inner = workOf(p.body)
+      consumes += inner.consumes * p.times
+      produces += inner.produces * p.times
+    }
+  }
+  return { consumes, produces }
 }
 
 export function getSignature(stitch: Stitch): StitchSignature {
