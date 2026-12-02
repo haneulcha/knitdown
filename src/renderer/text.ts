@@ -36,6 +36,11 @@ function stitchNameKo(stitch: Stitch): string {
     case 'bind-off': return '코 마무리'
     case 'pick-up': return '코 줍기'
     case 'bobble': return '방울뜨기'
+    case 'k3tog': return '오른코 3코 모아뜨기'
+    case 'sssk': return '왼코 3코 모아뜨기'
+    case 's2kp': return '중심 3코 모아뜨기'
+    case 'ktbl': return '겉 꼬아뜨기'
+    case 'ptbl': return '안 꼬아뜨기'
   }
 }
 
@@ -57,6 +62,11 @@ function stitchAbbrEn(stitch: Stitch): string {
     case 'bind-off': return 'bo'
     case 'pick-up': return 'pu'
     case 'bobble': return 'MB'
+    case 'k3tog': return 'k3tog'
+    case 'sssk': return 'sssk'
+    case 's2kp': return 's2kp'
+    case 'ktbl': return 'k1tbl'
+    case 'ptbl': return 'p1tbl'
   }
 }
 
@@ -76,7 +86,7 @@ function renderPattern(pattern: Pattern, locale: Locale): string {
           return withColor(firstNode, `${name} ${times}코`)
         } else {
           const abbr = stitchAbbrEn(firstNode.value)
-          return withColor(firstNode, `${abbr}${times}`)
+          return withColor(firstNode, abbr.endsWith('1tbl') ? abbr.replace('1tbl', `${times}tbl`) : `${abbr}${times}`)
         }
       }
       // Multi-stitch repeat
@@ -124,6 +134,11 @@ function stitchNameProseEn(stitch: Stitch): string {
     case 'bind-off': return 'bind off'
     case 'pick-up': return 'pick up'
     case 'bobble': return 'make bobble'
+    case 'k3tog': return 'knit 3 together'
+    case 'sssk': return 'slip slip slip knit'
+    case 's2kp': return 'slip 2 together, knit 1, pass slipped stitches over'
+    case 'ktbl': return 'knit through the back loop'
+    case 'ptbl': return 'purl through the back loop'
   }
 }
 

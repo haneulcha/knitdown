@@ -1,6 +1,6 @@
 import type { Stitch } from '../../domain/types.js'
 import type { SymbolSet } from './types.js'
-import { cableCross } from './standard.js'
+import { cableCross, doubleDecreaseAndTwistSymbols } from './standard.js'
 
 /** Background rect helper shared by all JIS cell renderers. */
 function bg(x: number, y: number, s: number): string {
@@ -204,4 +204,7 @@ export const jisSymbols: SymbolSet = {
       `<circle cx="${cx}" cy="${cy}" r="1.5" fill="#333"/>`
     )
   },
+
+  // JIS draws these with the same slants and crossed loop as the standard set.
+  ...doubleDecreaseAndTwistSymbols,
 }

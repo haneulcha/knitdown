@@ -28,6 +28,26 @@ export function cableCross(stitch: Stitch, x: number, y: number, size: number): 
   )
 }
 
+const line = (x1: number, y1: number, x2: number, y2: number) =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#333" stroke-width="1.5"/>`
+
+// Double decreases draw two parallel slants; the twisted stitch is a crossed loop.
+export const doubleDecreaseAndTwistSymbols = {
+  k3tog: (_st: Stitch, x: number, y: number, s: number) =>
+    bg(x, y, s) + line(x + 3, y + s - 3, x + s - 6, y + 3) + line(x + 6, y + s - 3, x + s - 3, y + 3),
+  sssk: (_st: Stitch, x: number, y: number, s: number) =>
+    bg(x, y, s) + line(x + 3, y + 3, x + s - 6, y + s - 3) + line(x + 6, y + 3, x + s - 3, y + s - 3),
+  s2kp: (_st: Stitch, x: number, y: number, s: number) =>
+    bg(x, y, s) + line(x + 3, y + s / 2, x + s / 2, y + 3) + line(x + s / 2, y + 3, x + s - 3, y + s / 2) + line(x + s / 2, y + 3, x + s / 2, y + s - 3),
+  ktbl: (_st: Stitch, x: number, y: number, s: number) =>
+    bg(x, y, s) +
+    `<path d="M${x + s * 0.3},${y + s - 3} L${x + s * 0.7},${y + s * 0.45} A${s * 0.2},${s * 0.2} 0 1 0 ${x + s * 0.3},${y + s * 0.45} L${x + s * 0.7},${y + s - 3}" fill="none" stroke="#333" stroke-width="1.5"/>`,
+  ptbl: (_st: Stitch, x: number, y: number, s: number) =>
+    bg(x, y, s) +
+    `<path d="M${x + s * 0.3},${y + s - 3} L${x + s * 0.7},${y + s * 0.45} A${s * 0.2},${s * 0.2} 0 1 0 ${x + s * 0.3},${y + s * 0.45} L${x + s * 0.7},${y + s - 3}" fill="none" stroke="#333" stroke-width="1.5"/>` +
+    line(x + 3, y + s / 2, x + s - 3, y + s / 2),
+}
+
 export const standardSymbols: SymbolSet = {
   knit(stitch: Stitch, x: number, y: number, size: number): string {
     return bg(x, y, size)
@@ -143,4 +163,5 @@ export const standardSymbols: SymbolSet = {
     }).join(' ')
     return bg(x, y, size) + `<polygon points="${points}" fill="#333"/>`
   },
+  ...doubleDecreaseAndTwistSymbols,
 }

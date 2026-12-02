@@ -161,6 +161,23 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       continue
     }
 
+    // Three-into-one decreases — before k2tog / ssk / sk2p would match a prefix
+    const tripleMatch = input.slice(pos).match(/^(k3tog|sssk|s2kp)/)
+    if (tripleMatch) {
+      tokens.push({ kind: 'FIXED_STITCH', stitch: tripleMatch[1] as 'k3tog' | 'sssk' | 's2kp' })
+      pos += tripleMatch[0].length
+      continue
+    }
+
+    // Twisted stitches: "k1tbl", "p2tbl" — before plain k/p
+    const tblMatch = input.slice(pos).match(/^([kp])(\d*)tbl/)
+    if (tblMatch) {
+      const count = tblMatch[2] ? parseInt(tblMatch[2], 10) : 1
+      tokens.push({ kind: 'STITCH', stitch: tblMatch[1] === 'k' ? 'ktbl' : 'ptbl', count })
+      pos += tblMatch[0].length
+      continue
+    }
+
     // Fixed stitches — must check BEFORE simple k/p/sl to avoid partial matches
     // k2tog
     if (input.slice(pos).startsWith('k2tog')) {

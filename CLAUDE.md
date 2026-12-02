@@ -19,7 +19,7 @@
 
 ```
 src/
-  domain/types.ts         — AST 타입 (StitchKind 16종, Stitch, Pattern, Token, Error 타입, PatternMetadata)
+  domain/types.ts         — AST 타입 (StitchKind 21종, Stitch, Pattern, Token, Error 타입, PatternMetadata)
   domain/signatures.ts    — 스티치별 코 수 변화 (consumes/produces/delta)
   domain/colors.ts        — 배색 기본 팔레트, paletteOf
   domain/needle.ts        — 바늘 상태 모델 (되돌아뜨기 후 닿는 코 / 뒤에 남은 코)
@@ -37,7 +37,7 @@ src/
   cli.ts                  — CLI 진입점 (validate, render, stats, help)
   index.ts                — Public API barrel export
 web/                      — 브라우저 에디터 (Vite, index.html + main.ts, 코어를 그대로 import)
-tests/                    — Vitest 테스트 (243개)
+tests/                    — Vitest 테스트 (249개)
 examples/                 — 예제 .knit 파일
 demo.ts                   — 전체 파이프라인 데모
 run.ts                    — 간단한 파일 실행 스크립트

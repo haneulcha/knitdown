@@ -64,6 +64,11 @@ export const fabricSymbols: SymbolSet = {
   'bind-off': (_st, x, y, s) =>
     base(x, y, s, s) + `<ellipse cx="${x + s / 2}" cy="${y + s * 0.35}" rx="${s * 0.4}" ry="${s * 0.14}" fill="none" stroke="${SHADE}" stroke-width="${s * 0.1}"/>`,
   'pick-up': (_st, x, y, s) => base(x, y, s, s) + vee(x, y, s),
+  k3tog: (_st, x, y, s) => base(x, y, s, s) + vee(x, y, s) + lean(x, y, s, 'right') + stroke(x + s * 0.35, y + s * 0.82, x + s * 0.82, y + s * 0.35, s, SHADE, 0.14),
+  sssk: (_st, x, y, s) => base(x, y, s, s) + vee(x, y, s) + lean(x, y, s, 'left') + stroke(x + s * 0.65, y + s * 0.82, x + s * 0.18, y + s * 0.35, s, SHADE, 0.14),
+  s2kp: (_st, x, y, s) => base(x, y, s, s) + vee(x, y, s) + stroke(x + s / 2, y + s * 0.1, x + s / 2, y + s * 0.9, s, LIGHT, 0.24),
+  ktbl: (_st, x, y, s) => base(x, y, s, s) + stroke(x + s * 0.25, y + s * 0.2, x + s * 0.6, y + s * 0.8, s) + stroke(x + s * 0.75, y + s * 0.2, x + s * 0.4, y + s * 0.8, s),
+  ptbl: (_st, x, y, s) => base(x, y, s, s) + bump(x, y, s) + stroke(x + s * 0.35, y + s * 0.35, x + s * 0.65, y + s * 0.65, s, LIGHT, 0.1),
   bobble: (_st, x, y, s) =>
     base(x, y, s, s) +
     `<circle cx="${x + s / 2}" cy="${y + s / 2}" r="${s * 0.38}" fill="${SHADE}"/>` +

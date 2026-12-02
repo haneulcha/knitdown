@@ -28,17 +28,19 @@ function consume(stream: TokenStream, kind: Token['kind']): Result<Token, ParseE
   return ok(token)
 }
 
-function mapStitchKind(stitch: 'k' | 'p' | 'sl' | 'bo' | 'pu'): Stitch {
+function mapStitchKind(stitch: 'k' | 'p' | 'sl' | 'bo' | 'pu' | 'ktbl' | 'ptbl'): Stitch {
   switch (stitch) {
     case 'k': return { kind: 'knit' }
     case 'p': return { kind: 'purl' }
     case 'sl': return { kind: 'slip' }
     case 'bo': return { kind: 'bind-off' }
     case 'pu': return { kind: 'pick-up' }
+    case 'ktbl': return { kind: 'ktbl' }
+    case 'ptbl': return { kind: 'ptbl' }
   }
 }
 
-function mapFixedStitch(stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'mb'): Stitch {
+function mapFixedStitch(stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'mb' | 'k3tog' | 'sssk' | 's2kp'): Stitch {
   switch (stitch) {
     case 'yo': return { kind: 'yarn-over' }
     case 'k2tog': return { kind: 'k2tog' }
@@ -50,6 +52,9 @@ function mapFixedStitch(stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' |
     case 'ssp': return { kind: 'ssp' }
     case 'sk2p': return { kind: 'sk2p' }
     case 'mb': return { kind: 'bobble' }
+    case 'k3tog': return { kind: 'k3tog' }
+    case 'sssk': return { kind: 'sssk' }
+    case 's2kp': return { kind: 's2kp' }
   }
 }
 

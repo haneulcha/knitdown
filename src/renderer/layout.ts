@@ -25,6 +25,8 @@ const WRONG_SIDE_APPEARANCE: Partial<Record<StitchKind, Exclude<StitchKind, 'cab
   p2tog: 'k2tog',
   ssk: 'ssp',
   ssp: 'ssk',
+  ktbl: 'ptbl',
+  ptbl: 'ktbl',
 }
 
 function asSeenFromRightSide(stitch: Stitch, side: RowSide): Stitch {
