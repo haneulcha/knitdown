@@ -55,7 +55,7 @@ describe('colorwork', () => {
 
   it('names the colour in written instructions', () => {
     const b = block('CO 3\nRow 1 (RS): k1@B, p2@C')
-    expect(renderText(b, 'en', 'short')).toContain('k (B), p2 (C)')
+    expect(renderText(b, 'en', 'short')).toContain('k1 (B), p2 (C)')
     expect(renderText(b, 'ko', 'prose')).toContain('겉뜨기 (B), 안뜨기 2코 (C)')
   })
 })

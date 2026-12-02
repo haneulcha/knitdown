@@ -1,6 +1,24 @@
-import type { Pattern, Stitch } from '../domain/types.js'
+import type { Pattern, Stitch, StitchKind } from '../domain/types.js'
 
 type Locale = 'ko' | 'en'
+
+// Stitches written with a count (k8, sl2, k2tbl). Others (k2tog, yo, MB) repeat as *k2tog* x8.
+const COUNTED_EN: Partial<Record<StitchKind, (n: number) => string>> = {
+  knit: (n) => `k${n}`,
+  purl: (n) => `p${n}`,
+  slip: (n) => `sl${n}`,
+  'bind-off': (n) => `bo${n}`,
+  'pick-up': (n) => `pu${n}`,
+  ktbl: (n) => `k${n}tbl`,
+  ptbl: (n) => `p${n}tbl`,
+}
+
+// A repeat of one countable stitch reads as a run of stitches ("k8", "겉뜨기 8코").
+function countedRun(pattern: Pattern): (Pattern & { kind: 'stitch' }) | null {
+  if (pattern.kind !== 'repeat' || pattern.body.length !== 1) return null
+  const only = pattern.body[0]
+  return only?.kind === 'stitch' && only.value.kind in COUNTED_EN ? only : null
+}
 
 const TURN_TEXT = {
   short: { ko: { wrap: '감아 돌리기 (w&t)', plain: '돌리기' }, en: { wrap: 'w&t', plain: 'turn' } },
@@ -115,21 +133,16 @@ function stitchAbbrEn(stitch: Stitch): string {
 function renderPattern(pattern: Pattern, locale: Locale): string {
   switch (pattern.kind) {
     case 'stitch': {
-      return withColor(pattern, locale === 'ko' ? stitchNameKo(pattern.value) : stitchAbbrEn(pattern.value))
+      return withColor(pattern, locale === 'ko' ? stitchNameKo(pattern.value) : (COUNTED_EN[pattern.value.kind]?.(1) ?? stitchAbbrEn(pattern.value)))
     }
 
     case 'repeat': {
       const { body, times } = pattern
-      // Check if body is a single stitch node
-      const firstNode = body[0]
-      if (body.length === 1 && firstNode !== undefined && firstNode.kind === 'stitch') {
-        if (locale === 'ko') {
-          const name = stitchNameKo(firstNode.value)
-          return withColor(firstNode, `${name} ${times}코`)
-        } else {
-          const abbr = stitchAbbrEn(firstNode.value)
-          return withColor(firstNode, abbr.endsWith('1tbl') ? abbr.replace('1tbl', `${times}tbl`) : `${abbr}${times}`)
-        }
+      const firstNode = countedRun(pattern)
+      if (firstNode) {
+        return withColor(firstNode, locale === 'ko'
+          ? `${stitchNameKo(firstNode.value)} ${times}코`
+          : COUNTED_EN[firstNode.value.kind]!(times))
       }
       // Multi-stitch repeat
       const inner = body.map(p => renderPattern(p, locale)).join(', ')
@@ -189,15 +202,11 @@ function renderRepeatBodyItemProse(pattern: Pattern, locale: Locale): string {
     }
     case 'repeat': {
       const { body, times } = pattern
-      const firstNode = body[0]
-      if (body.length === 1 && firstNode !== undefined && firstNode.kind === 'stitch') {
-        if (locale === 'ko') {
-          const name = stitchNameKo(firstNode.value)
-          return withColor(firstNode, `${name} ${times}코`)
-        } else {
-          const name = stitchNameProseEn(firstNode.value)
-          return withColor(firstNode, `${name} ${times}`)
-        }
+      const firstNode = countedRun(pattern)
+      if (firstNode) {
+        return withColor(firstNode, locale === 'ko'
+          ? `${stitchNameKo(firstNode.value)} ${times}코`
+          : `${stitchNameProseEn(firstNode.value)} ${times}`)
       }
       const inner = body.map(p => renderRepeatBodyItemProse(p, locale)).join(', ')
       return inner
@@ -213,7 +222,7 @@ function objectParticle(word: string): '을' | '를' {
 }
 
 function isMultiStitchRepeat(pattern: Pattern): boolean {
-  return pattern.kind === 'repeat' && !(pattern.body.length === 1 && pattern.body[0]?.kind === 'stitch')
+  return pattern.kind === 'repeat' && countedRun(pattern) === null
 }
 
 // Consecutive stitches and counted runs share one sentence; a multi-stitch repeat is its own sentence.
@@ -246,8 +255,8 @@ function renderPatternProse(pattern: Pattern, locale: Locale): string {
 
     case 'repeat': {
       const { body, times } = pattern
-      const firstNode = body[0]
-      if (body.length === 1 && firstNode !== undefined && firstNode.kind === 'stitch') {
+      const firstNode = countedRun(pattern)
+      if (firstNode) {
         if (locale === 'ko') {
           const name = stitchNameKo(firstNode.value)
           return withColor(firstNode, `${name} ${times}코를 뜹니다.`)

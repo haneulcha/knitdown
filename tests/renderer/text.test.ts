@@ -159,7 +159,7 @@ describe('new stitch rendering', () => {
       side: 'RS',
       rowNumber: 1,
     }
-    expect(renderText(row, 'en')).toBe('Row 1 (RS): m1l, bo, pu')
+    expect(renderText(row, 'en')).toBe('Row 1 (RS): m1l, bo1, pu1')
   })
 })
 
