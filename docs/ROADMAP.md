@@ -75,6 +75,12 @@
 - [ ] 실 브랜드/종류 데이터베이스 — 보류: 데이터 출처 없음
 - [ ] Ravelry API 연동 — 보류: 소유자의 Ravelry 계정과 API 인증 정보가 필요
 
+### 실제 도안으로 검증 (examples/ribbed-hat, sock-heel, lace-panel)
+- [x] 모아뜨기·꼬아뜨기 스티치 (k3tog, sssk, s2kp, k1tbl, p1tbl)
+- [x] 단 범위 `Rnds 13-50:`, 앞 단 반복 `rep rows 1-2`
+- [x] `k to end`, `*...* to end` (단마다 바늘 위 코 수로 계산)
+- [x] 글 출력에서 같은 단 묶기, 반복 단 묶기, 코 수 표기 (`k1`, `*k2tog* x8`)
+
 ### 다음 후보 (DSL 문법 결정 필요)
 - [x] 원통 뜨기 `Rnd N:` (모든 단이 겉면)
 - [x] 되돌아뜨기 `w&t` / `turn` — 바늘 상태 모델로 검증과 차트 위치 계산

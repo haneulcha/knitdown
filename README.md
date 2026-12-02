@@ -99,6 +99,14 @@ $ npx tsx src/cli.ts stats examples/rib-scarf.knit
 npx tsx src/cli.ts help
 ```
 
+## 예제
+
+`examples/`에 실제 도안을 옮긴 예제가 있습니다.
+
+- `ribbed-hat.knit`: 원형 리브 비니 (단 범위, `to end`, 크라운 줄이기)
+- `sock-heel.knit`: 양말 뒤꿈치 (`rep rows`, 걸러뜨기, 되돌아뜨기로 뒤꿈치 돌리기)
+- `lace-panel.knit`: 레이스 패널 (걸기코, `s2kp`, `k3tog`, `sssk`, 꼬아뜨기)
+
 ## 웹 에디터
 
 ```bash

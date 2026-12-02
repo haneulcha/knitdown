@@ -38,7 +38,7 @@ src/
   index.ts                — Public API barrel export
 web/                      — 브라우저 에디터 (Vite, index.html + main.ts, 코어를 그대로 import)
 tests/                    — Vitest 테스트 (271개)
-examples/                 — 예제 .knit 파일
+examples/                 — 예제 .knit 파일 (리브 비니, 양말 뒤꿈치, 레이스 패널 등 실제 도안 포함)
 demo.ts                   — 전체 파이프라인 데모
 run.ts                    — 간단한 파일 실행 스크립트
 ```
