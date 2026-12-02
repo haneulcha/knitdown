@@ -70,6 +70,14 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       continue
     }
 
+    // Round header: "Rnd N"
+    const roundMatch = input.slice(pos).match(/^Rnd\s+(\d+)/)
+    if (roundMatch) {
+      tokens.push({ kind: 'ROW', number: parseInt(roundMatch[1]!, 10), side: 'round' })
+      pos += roundMatch[0].length
+      continue
+    }
+
     // Colour letter after a stitch: "@B"
     const colorMatch = input.slice(pos).match(/^@([A-Z])/)
     if (colorMatch) {

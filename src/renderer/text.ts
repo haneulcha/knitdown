@@ -2,6 +2,13 @@ import type { Pattern, Stitch } from '../domain/types.js'
 
 type Locale = 'ko' | 'en'
 
+function rowHeader(row: Pattern & { kind: 'row' }, locale: Locale, style: 'short' | 'prose'): string {
+  const n = row.rowNumber ?? ''
+  if (row.side === 'round') return locale === 'ko' && style === 'prose' ? `${n}단 (원형): ` : `Rnd ${n}: `
+  if (locale === 'ko' && style === 'prose') return `${n}단 (${row.side === 'RS' ? '겉면' : '안면'}): `
+  return `Row ${n} (${row.side}): `
+}
+
 function withColor(node: Pattern, text: string): string {
   return node.kind === 'stitch' && node.color ? `${text} (${node.color})` : text
 }
@@ -77,10 +84,8 @@ function renderPattern(pattern: Pattern, locale: Locale): string {
     }
 
     case 'row': {
-      const rowNum = pattern.rowNumber ?? ''
-      const header = `Row ${rowNum} (${pattern.side}): `
       const stitches = pattern.stitches.map(p => renderPattern(p, locale)).join(', ')
-      return header + stitches
+      return rowHeader(pattern, locale, 'short') + stitches
     }
 
     case 'block': {
@@ -201,15 +206,7 @@ function renderPatternProse(pattern: Pattern, locale: Locale): string {
     }
 
     case 'row': {
-      const rowNum = pattern.rowNumber ?? ''
-      let header: string
-      if (locale === 'ko') {
-        const side = pattern.side === 'RS' ? '겉면' : '안면'
-        header = `${rowNum}단 (${side}): `
-      } else {
-        header = `Row ${rowNum} (${pattern.side}): `
-      }
-      return header + renderRowBodyProse(pattern.stitches, locale)
+      return rowHeader(pattern, locale, 'prose') + renderRowBodyProse(pattern.stitches, locale)
     }
 
     case 'block': {

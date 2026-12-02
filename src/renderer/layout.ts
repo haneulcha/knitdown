@@ -1,4 +1,4 @@
-import type { Pattern, Stitch, StitchKind } from '../domain/types.js'
+import type { Pattern, RowSide, Stitch, StitchKind } from '../domain/types.js'
 
 export type ChartCell = {
   readonly stitch: Stitch
@@ -24,7 +24,7 @@ const WRONG_SIDE_APPEARANCE: Partial<Record<StitchKind, Exclude<StitchKind, 'cab
   ssp: 'ssk',
 }
 
-function asSeenFromRightSide(stitch: Stitch, side: 'RS' | 'WS'): Stitch {
+function asSeenFromRightSide(stitch: Stitch, side: RowSide): Stitch {
   const face = side === 'WS' ? WRONG_SIDE_APPEARANCE[stitch.kind] : undefined
   return face ? { kind: face } : stitch
 }
@@ -48,8 +48,8 @@ function expand(pattern: Pattern): Worked[] {
   }
 }
 
-// Charts show the fabric from the right side: right-side rows are worked right to left,
-// wrong-side rows left to right. Rows share a left edge.
+// Charts show the fabric from the right side: right-side rows and rounds are worked right to
+// left, wrong-side rows left to right. Rows share a left edge.
 export function layoutChart(block: Pattern & { kind: 'block' }): ChartLayout {
   const cells: ChartCell[] = []
   let columns = block.castOn
@@ -58,13 +58,14 @@ export function layoutChart(block: Pattern & { kind: 'block' }): ChartLayout {
     const stitches = expand(row)
     const width = stitches.reduce((n, w) => n + cellSpan(w.stitch), 0)
     columns = Math.max(columns, width)
-    let col = row.side === 'RS' ? width : 0
+    const leftToRight = row.side === 'WS'
+    let col = leftToRight ? 0 : width
     for (const { stitch, color } of stitches) {
       const span = cellSpan(stitch)
-      if (row.side === 'RS') col -= span
+      if (!leftToRight) col -= span
       const shown = asSeenFromRightSide(stitch, row.side)
       cells.push(color ? { stitch: shown, color, row: rowIndex, col, span } : { stitch: shown, row: rowIndex, col, span })
-      if (row.side === 'WS') col += span
+      if (leftToRight) col += span
     }
   })
   return { columns, rows: block.rows.length, cells }

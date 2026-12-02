@@ -4,6 +4,9 @@ export type StitchKind =
   | 'knit' | 'purl' | 'yarn-over' | 'k2tog' | 'ssk' | 'kfb' | 'slip' | 'cable'
   | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'bind-off' | 'pick-up' | 'bobble'
 
+// A round is worked in the round, always from the right side.
+export type RowSide = 'RS' | 'WS' | 'round'
+
 export type Stitch =
   | { readonly kind: Exclude<StitchKind, 'cable'> }
   | { readonly kind: 'cable'; readonly count: number; readonly direction: 'front' | 'back' }
@@ -13,7 +16,7 @@ export type Stitch =
 export type Pattern =
   | { readonly kind: 'stitch'; readonly value: Stitch; readonly color?: string }
   | { readonly kind: 'repeat'; readonly body: Pattern[]; readonly times: number }
-  | { readonly kind: 'row'; readonly stitches: Pattern[]; readonly side: 'RS' | 'WS'; readonly rowNumber?: number }
+  | { readonly kind: 'row'; readonly stitches: Pattern[]; readonly side: RowSide; readonly rowNumber?: number }
   | { readonly kind: 'block'; readonly rows: Pattern[]; readonly castOn: number; readonly metadata?: PatternMetadata }
 
 // === Stitch Signature ===
@@ -57,7 +60,7 @@ export type MetadataError = {
 // === Lexer Tokens ===
 
 export type Token =
-  | { readonly kind: 'ROW'; readonly number?: number; readonly side: 'RS' | 'WS' }
+  | { readonly kind: 'ROW'; readonly number?: number; readonly side: RowSide }
   | { readonly kind: 'STITCH'; readonly stitch: 'k' | 'p' | 'sl' | 'bo' | 'pu'; readonly count: number }
   | { readonly kind: 'FIXED_STITCH'; readonly stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'mb' }
   | { readonly kind: 'CAST_ON'; readonly count: number }

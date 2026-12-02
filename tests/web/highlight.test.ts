@@ -20,6 +20,11 @@ describe('highlightSegments', () => {
     ])
   })
 
+  it('highlights round headers like row headers', () => {
+    expect(classed('Rnd 1: k2')[0]).toEqual(['row', 'Rnd 1'])
+    expect(highlightHtml('CO 2\nRnd 1: k1', new Set([1])).split('\n')[1]).toMatch(/^<span class="hl-error">/)
+  })
+
   it('marks the metadata header as one block', () => {
     expect(classed('---\nname: a\ncast-on: 2\n---\nRow 1 (RS): k2')[0]).toEqual(['meta', '---\nname: a\ncast-on: 2\n---\n'])
   })

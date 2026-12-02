@@ -1,5 +1,6 @@
 export type {
   StitchKind,
+  RowSide,
   Stitch,
   Pattern,
   StitchSignature,
