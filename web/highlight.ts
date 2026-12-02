@@ -10,6 +10,7 @@ const TOKEN_CLASS: Record<Token['kind'], string | null> = {
   CAST_ON: 'cast-on',
   COLOR: 'color',
   TURN: 'turn',
+  REP_ROWS: 'repeat',
   CABLE: 'cable',
   REPEAT_START: 'repeat',
   REPEAT_END: 'repeat',

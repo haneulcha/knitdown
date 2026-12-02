@@ -147,7 +147,7 @@ function parsePatternList(stream: TokenStream): Result<Pattern[], ParseError> {
   return ok(items)
 }
 
-function parseRow(stream: TokenStream): Result<Pattern[], ParseError> {
+function parseRow(stream: TokenStream, earlier: readonly Pattern[]): Result<Pattern[], ParseError> {
   const rowToken = peek(stream)
   if (rowToken.kind !== 'ROW') {
     return err({ message: `Expected ROW token but got ${rowToken.kind}`, token: rowToken })
@@ -157,6 +157,12 @@ function parseRow(stream: TokenStream): Result<Pattern[], ParseError> {
   // Optional COLON
   if (peek(stream).kind === 'COLON') {
     advance(stream)
+  }
+
+  const rep = peek(stream)
+  if (rep.kind === 'REP_ROWS') {
+    advance(stream)
+    return repeatRows(stream, rowToken, rep, earlier)
   }
 
   const stitchesResult = parsePatternList(stream)
@@ -183,14 +189,39 @@ function parseRow(stream: TokenStream): Result<Pattern[], ParseError> {
   }
   // Flat rows without a side follow the usual convention that odd rows are right-side rows.
   const sideOf = (n: number | undefined): RowSide => rowToken.side ?? (n !== undefined && n % 2 === 0 ? 'WS' : 'RS')
-  const numbers = first === undefined || last === undefined ? [first] : Array.from({ length: last - first + 1 }, (_, i) => first + i)
-  return ok(numbers.map((n) => ({
+  return ok(rowNumbers(rowToken).map((n) => ({
     kind: 'row' as const,
     stitches: stitchesResult.value,
     side: sideOf(n),
     rowNumber: n,
     ...(turnMethod && { turn: turnMethod }),
   })))
+}
+
+function rowNumbers(rowToken: Token & { kind: 'ROW' }): (number | undefined)[] {
+  const first = rowToken.number
+  const last = rowToken.last ?? first
+  return first === undefined || last === undefined ? [first] : Array.from({ length: last - first + 1 }, (_, i) => first + i)
+}
+
+// "Rows 3-6: rep rows 1-2" cycles through the referenced rows, keeping their stitches and sides.
+function repeatRows(
+  stream: TokenStream,
+  rowToken: Token & { kind: 'ROW' },
+  rep: Token & { kind: 'REP_ROWS' },
+  earlier: readonly Pattern[],
+): Result<Pattern[], ParseError> {
+  const after = peek(stream)
+  if (after.kind !== 'ROW' && after.kind !== 'EOF') {
+    return err({ message: 'rep rows must be the whole row', token: after })
+  }
+  const sources = earlier.filter(
+    (r): r is Pattern & { kind: 'row' } => r.kind === 'row' && r.rowNumber !== undefined && r.rowNumber >= rep.first && r.rowNumber <= rep.last,
+  )
+  if (sources.length !== rep.last - rep.first + 1) {
+    return err({ message: `rows ${rep.first}-${rep.last} are not all defined above`, token: rep })
+  }
+  return ok(rowNumbers(rowToken).map((n, i) => ({ ...sources[i % sources.length]!, rowNumber: n })))
 }
 
 function parseBlock(stream: TokenStream): Result<{ rows: Pattern[]; castOn?: number }, ParseError> {
@@ -205,7 +236,7 @@ function parseBlock(stream: TokenStream): Result<{ rows: Pattern[]; castOn?: num
   }
 
   while (peek(stream).kind !== 'EOF') {
-    const rowResult = parseRow(stream)
+    const rowResult = parseRow(stream, rows)
     if (!rowResult.ok) return rowResult
     rows.push(...rowResult.value)
   }

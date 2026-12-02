@@ -79,6 +79,15 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       continue
     }
 
+    // Repeat earlier rows: "rep rows 1-2", "repeat row 3", "rep rnds 1-4"
+    const repRowsMatch = input.slice(pos).match(/^rep(?:eat)?\s+(?:rows?|rnds?)\s+(\d+)(?:\s*-\s*(\d+))?/)
+    if (repRowsMatch) {
+      const first = parseInt(repRowsMatch[1]!, 10)
+      tokens.push({ kind: 'REP_ROWS', first, last: repRowsMatch[2] ? parseInt(repRowsMatch[2], 10) : first })
+      pos += repRowsMatch[0].length
+      continue
+    }
+
     // Colour letter after a stitch: "@B"
     const colorMatch = input.slice(pos).match(/^@([A-Z])/)
     if (colorMatch) {

@@ -70,6 +70,7 @@ export type Token =
   | { readonly kind: 'CAST_ON'; readonly count: number }
   | { readonly kind: 'COLOR'; readonly color: string }
   | { readonly kind: 'TURN'; readonly method: TurnMethod }
+  | { readonly kind: 'REP_ROWS'; readonly first: number; readonly last: number }
   | { readonly kind: 'CABLE'; readonly count: number; readonly direction: 'F' | 'B' }
   | { readonly kind: 'REPEAT_START' }
   | { readonly kind: 'REPEAT_END' }
