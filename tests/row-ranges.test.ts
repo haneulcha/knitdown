@@ -32,3 +32,22 @@ describe('row ranges', () => {
     expect(r.ok && validateBlock(r.value as Pattern & { kind: 'block' }).ok).toBe(true)
   })
 })
+
+describe('written output folds identical consecutive rows', async () => {
+  const { renderText } = await import('../src/renderer/text.js')
+  const text = (src: string, locale: 'ko' | 'en', style: 'short' | 'prose') => {
+    const r = parse(src)
+    if (!r.ok) return expect.unreachable(r.error.message)
+    return renderText(r.value, locale, style).split('\n').slice(1)
+  }
+
+  it('folds rounds and alternating flat rows into ranges', () => {
+    expect(text('CO 4\nRnds 1-3: k4\nRnd 4: p4', 'en', 'short')).toEqual(['Rnds 1-3: k4', 'Rnd 4: p4'])
+    expect(text('CO 4\nRows 1-4: k4', 'en', 'short')).toEqual(['Rows 1-4: k4'])
+    expect(text('CO 4\nRnds 1-3: k4', 'ko', 'prose')).toEqual(['1-3단 (원형): 겉뜨기 4코를 뜹니다.'])
+  })
+
+  it('keeps rows apart when folding would change their sides', () => {
+    expect(text('CO 4\nRow 1 (WS): k4\nRow 2 (RS): k4', 'en', 'short')).toEqual(['Row 1 (WS): k4', 'Row 2 (RS): k4'])
+  })
+})

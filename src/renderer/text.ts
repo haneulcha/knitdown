@@ -7,11 +7,53 @@ const TURN_TEXT = {
   prose: { ko: { wrap: '감아서 돌립니다 (w&t).', plain: '돌립니다.' }, en: { wrap: 'Wrap and turn.', plain: 'Turn.' } },
 } as const
 
-function rowHeader(row: Pattern & { kind: 'row' }, locale: Locale, style: 'short' | 'prose'): string {
+type RowNode = Pattern & { kind: 'row' }
+
+function rowHeader(row: RowNode, locale: Locale, style: 'short' | 'prose', last?: number): string {
   const n = row.rowNumber ?? ''
-  if (row.side === 'round') return locale === 'ko' && style === 'prose' ? `${n}단 (원형): ` : `Rnd ${n}: `
-  if (locale === 'ko' && style === 'prose') return `${n}단 (${row.side === 'RS' ? '겉면' : '안면'}): `
+  const range = last !== undefined && last !== row.rowNumber
+  const nums = range ? `${n}-${last}` : `${n}`
+  const koProse = locale === 'ko' && style === 'prose'
+  if (row.side === 'round') return koProse ? `${nums}단 (원형): ` : `${range ? 'Rnds' : 'Rnd'} ${nums}: `
+  if (range) return koProse ? `${nums}단: ` : `Rows ${nums}: `
+  if (koProse) return `${n}단 (${row.side === 'RS' ? '겉면' : '안면'}): `
   return `Row ${n} (${row.side}): `
+}
+
+// A folded range must read back with the same sides, so flat rows fold only when they follow
+// the odd-RS / even-WS convention that a range header implies.
+const followsRangeConvention = (row: RowNode) =>
+  row.side === 'round' || (row.rowNumber !== undefined && row.side === (row.rowNumber % 2 === 0 ? 'WS' : 'RS'))
+
+type Folded = { readonly row: Pattern; last?: number }
+
+function foldRows(rows: readonly Pattern[]): Folded[] {
+  const folded: Folded[] = []
+  for (const row of rows) {
+    const prev = folded.at(-1)
+    const joins =
+      row.kind === 'row' && prev?.row.kind === 'row' && prev.last !== undefined &&
+      row.rowNumber === prev.last + 1 &&
+      (row.side === 'round') === (prev.row.side === 'round') &&
+      followsRangeConvention(row) && followsRangeConvention(prev.row) &&
+      row.turn === prev.row.turn &&
+      JSON.stringify(row.stitches) === JSON.stringify(prev.row.stitches)
+    if (joins && prev) prev.last = row.kind === 'row' ? row.rowNumber : undefined
+    else folded.push({ row, last: row.kind === 'row' ? row.rowNumber : undefined })
+  }
+  return folded
+}
+
+function renderRowShort(row: RowNode, locale: Locale, last?: number): string {
+  const items = row.stitches.map(p => renderPattern(p, locale))
+  if (row.turn) items.push(TURN_TEXT.short[locale][row.turn])
+  return rowHeader(row, locale, 'short', last) + items.join(', ')
+}
+
+function renderRowProse(row: RowNode, locale: Locale, last?: number): string {
+  const body = renderRowBodyProse(row.stitches, locale)
+  const turn = row.turn ? ` ${TURN_TEXT.prose[locale][row.turn]}` : ''
+  return rowHeader(row, locale, 'prose', last) + body + turn
 }
 
 function withColor(node: Pattern, text: string): string {
@@ -98,17 +140,14 @@ function renderPattern(pattern: Pattern, locale: Locale): string {
       }
     }
 
-    case 'row': {
-      const items = pattern.stitches.map(p => renderPattern(p, locale))
-      if (pattern.turn) items.push(TURN_TEXT.short[locale][pattern.turn])
-      return rowHeader(pattern, locale, 'short') + items.join(', ')
-    }
+    case 'row':
+      return renderRowShort(pattern, locale)
 
     case 'block': {
       const castOnLine = locale === 'ko'
         ? `Cast on: ${pattern.castOn}코`
         : `Cast on: ${pattern.castOn} sts`
-      const rows = pattern.rows.map(r => renderPattern(r, locale))
+      const rows = foldRows(pattern.rows).map(({ row, last }) => (row.kind === 'row' ? renderRowShort(row, locale, last) : renderPattern(row, locale)))
       return [castOnLine, ...rows].join('\n')
     }
   }
@@ -226,17 +265,14 @@ function renderPatternProse(pattern: Pattern, locale: Locale): string {
       }
     }
 
-    case 'row': {
-      const body = renderRowBodyProse(pattern.stitches, locale)
-      const turn = pattern.turn ? ` ${TURN_TEXT.prose[locale][pattern.turn]}` : ''
-      return rowHeader(pattern, locale, 'prose') + body + turn
-    }
+    case 'row':
+      return renderRowProse(pattern, locale)
 
     case 'block': {
       const castOnLine = locale === 'ko'
         ? `${pattern.castOn}코를 만듭니다.`
         : `Cast on ${pattern.castOn} stitches.`
-      const rows = pattern.rows.map(r => renderPatternProse(r, locale))
+      const rows = foldRows(pattern.rows).map(({ row, last }) => (row.kind === 'row' ? renderRowProse(row, locale, last) : renderPatternProse(row, locale)))
       return [castOnLine, ...rows].join('\n')
     }
   }
