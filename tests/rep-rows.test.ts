@@ -33,3 +33,23 @@ describe('rep rows', () => {
     expect(parse('CO 4\nRow 1 (RS): k4\nRow 2: rep row 1, k1').ok).toBe(false)
   })
 })
+
+describe('written output folds repeated row cycles', async () => {
+  const { renderText } = await import('../src/renderer/text.js')
+  const lines = (src: string, locale: 'ko' | 'en', style: 'short' | 'prose') => {
+    const r = parse(src)
+    if (!r.ok) return expect.unreachable(r.error.message)
+    return renderText(r.value, locale, style).split('\n').slice(1)
+  }
+  const heel = 'CO 4\nRow 1 (RS): *sl1, k1* to end\nRow 2 (WS): sl1, p to end\nRows 3-8: rep rows 1-2\nRow 9 (RS): k4'
+
+  it('writes a cycle of earlier rows as rep rows', () => {
+    expect(lines(heel, 'en', 'short')).toEqual(['Row 1 (RS): *sl1, k1* x2', 'Row 2 (WS): sl1, p3', 'Rows 3-8: rep rows 1-2', 'Row 9 (RS): k4'])
+    expect(lines(heel, 'ko', 'prose')[2]).toBe('3-8단: 1-2단을 반복합니다.')
+    expect(lines(heel, 'en', 'prose')[2]).toBe('Rows 3-8: repeat rows 1-2.')
+  })
+
+  it('names rounds as rounds', () => {
+    expect(lines('CO 4\nRnd 1: k4\nRnd 2: p4\nRnds 3-6: rep rnds 1-2', 'en', 'short')[2]).toBe('Rnds 3-6: rep rnds 1-2')
+  })
+})

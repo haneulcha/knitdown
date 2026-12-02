@@ -43,23 +43,77 @@ function rowHeader(row: RowNode, locale: Locale, style: 'short' | 'prose', last?
 const followsRangeConvention = (row: RowNode) =>
   row.side === 'round' || (row.rowNumber !== undefined && row.side === (row.rowNumber % 2 === 0 ? 'WS' : 'RS'))
 
-type Folded = { readonly row: Pattern; last?: number }
+type Folded =
+  | { readonly kind: 'rows'; readonly row: Pattern; last?: number }
+  | { readonly kind: 'cycle'; readonly row: RowNode; readonly last: number; readonly from: number; readonly to: number }
 
+const stitchKey = (row: RowNode) => JSON.stringify([row.turn, row.stitches])
+const contentKey = (row: RowNode) => JSON.stringify([row.side, row.turn, row.stitches])
+
+// Folds rows for written output: identical neighbours become one range, and a run that
+// cycles through the 2-4 rows before it becomes "rep rows a-b".
 function foldRows(rows: readonly Pattern[]): Folded[] {
   const folded: Folded[] = []
-  for (const row of rows) {
+  let i = 0
+  while (i < rows.length) {
+    const row = rows[i]!
     const prev = folded.at(-1)
-    const joins =
-      row.kind === 'row' && prev?.row.kind === 'row' && prev.last !== undefined &&
+    if (
+      row.kind === 'row' && prev?.kind === 'rows' && prev.row.kind === 'row' && prev.last !== undefined &&
       row.rowNumber === prev.last + 1 &&
       (row.side === 'round') === (prev.row.side === 'round') &&
       followsRangeConvention(row) && followsRangeConvention(prev.row) &&
-      row.turn === prev.row.turn &&
-      JSON.stringify(row.stitches) === JSON.stringify(prev.row.stitches)
-    if (joins && prev) prev.last = row.kind === 'row' ? row.rowNumber : undefined
-    else folded.push({ row, last: row.kind === 'row' ? row.rowNumber : undefined })
+      stitchKey(row) === stitchKey(prev.row)
+    ) {
+      prev.last = row.rowNumber
+      i++
+      continue
+    }
+    const cycle = row.kind === 'row' ? findCycle(rows, i) : null
+    if (cycle) {
+      folded.push(cycle.entry)
+      i = cycle.end
+      continue
+    }
+    folded.push({ kind: 'rows', row, last: row.kind === 'row' ? row.rowNumber : undefined })
+    i++
   }
   return folded
+}
+
+function findCycle(rows: readonly Pattern[], start: number): { entry: Folded; end: number } | null {
+  const asRow = (k: number) => {
+    const r = rows[k]
+    return r?.kind === 'row' && r.rowNumber !== undefined ? r : null
+  }
+  for (let period = 2; period <= 4 && period <= start; period++) {
+    let end = start
+    while (true) {
+      const here = asRow(end)
+      const source = asRow(end - period)
+      const before = asRow(end - 1)
+      if (!here || !source || !before || here.rowNumber !== before.rowNumber! + 1 || contentKey(here) !== contentKey(source)) break
+      end++
+    }
+    const first = asRow(start)
+    const last = asRow(end - 1)
+    const from = asRow(start - period)
+    const to = asRow(start - 1)
+    if (end - start >= period && first && last && from && to) {
+      return { entry: { kind: 'cycle', row: first, last: last.rowNumber!, from: from.rowNumber!, to: to.rowNumber! }, end }
+    }
+  }
+  return null
+}
+
+function renderCycle(entry: Folded & { kind: 'cycle' }, locale: Locale, style: 'short' | 'prose'): string {
+  const round = entry.row.side === 'round'
+  const span = `${entry.row.rowNumber}-${entry.last}`
+  const source = `${entry.from}-${entry.to}`
+  if (style === 'prose' && locale === 'ko') return `${span}단: ${source}단을 반복합니다.`
+  if (style === 'prose') return `${round ? 'Rnds' : 'Rows'} ${span}: repeat ${round ? 'rounds' : 'rows'} ${source}.`
+  if (locale === 'ko') return `${round ? 'Rnds' : 'Rows'} ${span}: ${source}단 반복`
+  return `${round ? 'Rnds' : 'Rows'} ${span}: rep ${round ? 'rnds' : 'rows'} ${source}`
 }
 
 function renderRowShort(row: RowNode, locale: Locale, last?: number): string {
@@ -160,7 +214,8 @@ function renderPattern(pattern: Pattern, locale: Locale): string {
       const castOnLine = locale === 'ko'
         ? `Cast on: ${pattern.castOn}코`
         : `Cast on: ${pattern.castOn} sts`
-      const rows = foldRows(pattern.rows).map(({ row, last }) => (row.kind === 'row' ? renderRowShort(row, locale, last) : renderPattern(row, locale)))
+      const rows = foldRows(pattern.rows).map((f) =>
+        f.kind === 'cycle' ? renderCycle(f, locale, 'short') : f.row.kind === 'row' ? renderRowShort(f.row, locale, f.last) : renderPattern(f.row, locale))
       return [castOnLine, ...rows].join('\n')
     }
   }
@@ -281,7 +336,8 @@ function renderPatternProse(pattern: Pattern, locale: Locale): string {
       const castOnLine = locale === 'ko'
         ? `${pattern.castOn}코를 만듭니다.`
         : `Cast on ${pattern.castOn} stitches.`
-      const rows = foldRows(pattern.rows).map(({ row, last }) => (row.kind === 'row' ? renderRowProse(row, locale, last) : renderPatternProse(row, locale)))
+      const rows = foldRows(pattern.rows).map((f) =>
+        f.kind === 'cycle' ? renderCycle(f, locale, 'prose') : f.row.kind === 'row' ? renderRowProse(f.row, locale, f.last) : renderPatternProse(f.row, locale))
       return [castOnLine, ...rows].join('\n')
     }
   }
