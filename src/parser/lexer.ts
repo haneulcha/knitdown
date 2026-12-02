@@ -60,21 +60,14 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       continue
     }
 
-    // Row header: "Row N (RS):" or "Row N (WS):"
-    const rowMatch = input.slice(pos).match(/^Row\s+(\d+)\s*\((RS|WS)\)/)
-    if (rowMatch) {
-      const number = parseInt(rowMatch[1]!, 10)
-      const side = rowMatch[2] as 'RS' | 'WS'
-      tokens.push({ kind: 'ROW', number, side })
-      pos += rowMatch[0].length
-      continue
-    }
-
-    // Round header: "Rnd N"
-    const roundMatch = input.slice(pos).match(/^Rnd\s+(\d+)/)
-    if (roundMatch) {
-      tokens.push({ kind: 'ROW', number: parseInt(roundMatch[1]!, 10), side: 'round' })
-      pos += roundMatch[0].length
+    // Row or round header: "Row 3 (RS)", "Row 4", "Rows 5-10", "Rnd 1", "Rnds 2-12"
+    const headerMatch = input.slice(pos).match(/^(Rows?|Rnds?)\s+(\d+)(?:\s*-\s*(\d+))?(?:\s*\((RS|WS)\))?/)
+    if (headerMatch) {
+      const number = parseInt(headerMatch[2]!, 10)
+      const last = headerMatch[3] ? parseInt(headerMatch[3], 10) : undefined
+      const side = headerMatch[1]!.startsWith('Rnd') ? 'round' : (headerMatch[4] as 'RS' | 'WS' | undefined)
+      tokens.push({ kind: 'ROW', number, ...(last !== undefined && { last }), ...(side && { side }) })
+      pos += headerMatch[0].length
       continue
     }
 

@@ -59,6 +59,10 @@ describe('highlightHtml error lines', () => {
     expect(lines(html)[4]).toMatch(/^<span class="hl-error">/)
   })
 
+  it('marks a range header when any row inside it fails', () => {
+    expect(highlightHtml('CO 4\nRnds 1-5: k4', new Set([3])).split('\n')[1]).toMatch(/^<span class="hl-error">/)
+  })
+
   it('marks the line of a character the lexer rejects', () => {
     const html = highlightHtml('CO 2\nRow 1 (RS): k2\nRow 2 (WS): zz')
     expect(lines(html)[2]).toMatch(/^<span class="hl-error">/)

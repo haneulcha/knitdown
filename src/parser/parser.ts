@@ -1,5 +1,5 @@
 import { Result, ok, err } from '../validator/result.js'
-import { Token, Pattern, Stitch, ParseError } from '../domain/types.js'
+import { Token, Pattern, Stitch, ParseError, RowSide, TurnMethod } from '../domain/types.js'
 import { tokenize } from './lexer.js'
 import { parseMetadata } from './metadata.js'
 import { paletteOf } from '../domain/colors.js'
@@ -147,7 +147,7 @@ function parsePatternList(stream: TokenStream): Result<Pattern[], ParseError> {
   return ok(items)
 }
 
-function parseRow(stream: TokenStream): Result<Pattern, ParseError> {
+function parseRow(stream: TokenStream): Result<Pattern[], ParseError> {
   const rowToken = peek(stream)
   if (rowToken.kind !== 'ROW') {
     return err({ message: `Expected ROW token but got ${rowToken.kind}`, token: rowToken })
@@ -162,15 +162,35 @@ function parseRow(stream: TokenStream): Result<Pattern, ParseError> {
   const stitchesResult = parsePatternList(stream)
   if (!stitchesResult.ok) return stitchesResult
 
-  const row = { kind: 'row' as const, stitches: stitchesResult.value, side: rowToken.side, rowNumber: rowToken.number }
+  let turnMethod: TurnMethod | undefined
   const turn = peek(stream)
-  if (turn.kind !== 'TURN') return ok(row)
-  advance(stream)
-  const after = peek(stream)
-  if (after.kind !== 'ROW' && after.kind !== 'EOF') {
-    return err({ message: 'a turn (w&t / turn) must end the row', token: after })
+  if (turn.kind === 'TURN') {
+    advance(stream)
+    const after = peek(stream)
+    if (after.kind !== 'ROW' && after.kind !== 'EOF') {
+      return err({ message: 'a turn (w&t / turn) must end the row', token: after })
+    }
+    turnMethod = turn.method
   }
-  return ok({ ...row, turn: turn.method })
+
+  const first = rowToken.number
+  const last = rowToken.last ?? first
+  if (first !== undefined && last !== undefined && last < first) {
+    return err({ message: `row range ${first}-${last} runs backwards`, token: rowToken })
+  }
+  if (last !== first && rowToken.side && rowToken.side !== 'round') {
+    return err({ message: `rows ${first}-${last} alternate sides; drop (${rowToken.side})`, token: rowToken })
+  }
+  // Flat rows without a side follow the usual convention that odd rows are right-side rows.
+  const sideOf = (n: number | undefined): RowSide => rowToken.side ?? (n !== undefined && n % 2 === 0 ? 'WS' : 'RS')
+  const numbers = first === undefined || last === undefined ? [first] : Array.from({ length: last - first + 1 }, (_, i) => first + i)
+  return ok(numbers.map((n) => ({
+    kind: 'row' as const,
+    stitches: stitchesResult.value,
+    side: sideOf(n),
+    rowNumber: n,
+    ...(turnMethod && { turn: turnMethod }),
+  })))
 }
 
 function parseBlock(stream: TokenStream): Result<{ rows: Pattern[]; castOn?: number }, ParseError> {
@@ -187,7 +207,7 @@ function parseBlock(stream: TokenStream): Result<{ rows: Pattern[]; castOn?: num
   while (peek(stream).kind !== 'EOF') {
     const rowResult = parseRow(stream)
     if (!rowResult.ok) return rowResult
-    rows.push(rowResult.value)
+    rows.push(...rowResult.value)
   }
 
   return ok({ rows, castOn })

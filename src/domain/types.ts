@@ -64,7 +64,7 @@ export type MetadataError = {
 // === Lexer Tokens ===
 
 export type Token =
-  | { readonly kind: 'ROW'; readonly number?: number; readonly side: RowSide }
+  | { readonly kind: 'ROW'; readonly number?: number; readonly last?: number; readonly side?: RowSide }
   | { readonly kind: 'STITCH'; readonly stitch: 'k' | 'p' | 'sl' | 'bo' | 'pu' | 'ktbl' | 'ptbl'; readonly count: number }
   | { readonly kind: 'FIXED_STITCH'; readonly stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'mb' | 'k3tog' | 'sssk' | 's2kp' }
   | { readonly kind: 'CAST_ON'; readonly count: number }

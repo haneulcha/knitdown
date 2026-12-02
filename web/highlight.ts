@@ -80,9 +80,10 @@ function errorLines(source: string, errorRows: ReadonlySet<number>): Set<number>
   const { bodyStart, spans, errorAt } = lex(source)
   const lines = new Set<number>()
   for (const { token, start } of spans) {
-    if (token.kind === 'ROW' && token.number !== undefined && errorRows.has(token.number)) {
-      lines.add(lineOf(source, bodyStart + start))
-    }
+    if (token.kind !== 'ROW' || token.number === undefined) continue
+    const first = token.number
+    const last = token.last ?? first
+    if ([...errorRows].some((row) => row >= first && row <= last)) lines.add(lineOf(source, bodyStart + start))
   }
   if (errorAt !== null) lines.add(lineOf(source, errorAt))
   return lines
