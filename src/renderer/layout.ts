@@ -1,4 +1,7 @@
 import type { Pattern, RowSide, Stitch, StitchKind } from '../domain/types.js'
+import { getSignature } from '../domain/signatures.js'
+import { nextNeedle } from '../domain/needle.js'
+import type { NeedleState } from '../domain/needle.js'
 
 export type ChartCell = {
   readonly stitch: Stitch
@@ -49,17 +52,23 @@ function expand(pattern: Pattern): Worked[] {
 }
 
 // Charts show the fabric from the right side: right-side rows and rounds are worked right to
-// left, wrong-side rows left to right. Rows share a left edge.
+// left, wrong-side rows left to right. Rows share a left edge. Short rows sit where they are
+// worked: stitches left behind by an earlier turn are skipped at the row's starting edge.
 export function layoutChart(block: Pattern & { kind: 'block' }): ChartLayout {
   const cells: ChartCell[] = []
   let columns = block.castOn
+  let needle: NeedleState = { available: block.castOn, behind: 0 }
   block.rows.forEach((row, rowIndex) => {
     if (row.kind !== 'row') return
     const stitches = expand(row)
     const width = stitches.reduce((n, w) => n + cellSpan(w.stitch), 0)
-    columns = Math.max(columns, width)
+    const consumed = stitches.reduce((n, w) => n + getSignature(w.stitch).consumes, 0)
+    const produced = stitches.reduce((n, w) => n + getSignature(w.stitch).produces, 0)
     const leftToRight = row.side === 'WS'
-    let col = leftToRight ? 0 : width
+    // Right-to-left rows end on the left, so their unworked stitches lie to the left of them.
+    const start = leftToRight ? needle.behind : Math.max(0, needle.available - consumed) + width
+    columns = Math.max(columns, leftToRight ? start + width : start + needle.behind)
+    let col = start
     for (const { stitch, color } of stitches) {
       const span = cellSpan(stitch)
       if (!leftToRight) col -= span
@@ -67,6 +76,7 @@ export function layoutChart(block: Pattern & { kind: 'block' }): ChartLayout {
       cells.push(color ? { stitch: shown, color, row: rowIndex, col, span } : { stitch: shown, row: rowIndex, col, span })
       if (leftToRight) col += span
     }
+    needle = nextNeedle(needle, { consumed, produced, turned: Boolean(row.turn) })
   })
   return { columns, rows: block.rows.length, cells }
 }

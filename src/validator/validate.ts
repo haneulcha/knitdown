@@ -2,6 +2,8 @@ import type { Stitch, Pattern, ValidationError } from '../domain/types.js'
 import type { Result } from './result.js'
 import { ok, err } from './result.js'
 import { getSignature } from '../domain/signatures.js'
+import { nextNeedle } from '../domain/needle.js'
+import type { NeedleState } from '../domain/needle.js'
 
 // remaining: stitches left on left needle (decreases by consumes)
 // output: stitches produced on right needle (increases by produces)
@@ -100,7 +102,7 @@ export function validateRow(
 ): Result<number, ValidationError> {
   const result = workRow(row, initialCount)
   if (!result.ok) return result
-  if (result.value.remaining > 0) return err(unworkedError(result.value, initialCount, row))
+  if (result.value.remaining > 0 && !row.turn) return err(unworkedError(result.value, initialCount, row))
   return ok(result.value.output)
 }
 
@@ -108,20 +110,19 @@ export function validateBlock(
   block: Pattern & { kind: 'block' },
 ): Result<void, ValidationError[]> {
   const errors: ValidationError[] = []
-  let currentCount = block.castOn
+  let needle: NeedleState = { available: block.castOn, behind: 0 }
 
   for (const row of block.rows) {
     if (row.kind !== 'row') continue
     const typedRow = row as Pattern & { kind: 'row' }
-    const result = workRow(typedRow, currentCount)
+    const result = workRow(typedRow, needle.available)
     if (!result.ok) {
       errors.push(result.error)
       continue
     }
     const { remaining, output } = result.value
-    if (remaining > 0) errors.push(unworkedError(result.value, currentCount, typedRow))
-    // Unworked stitches stay on the needle, so the next row starts with all of them.
-    currentCount = output + remaining
+    if (remaining > 0 && !typedRow.turn) errors.push(unworkedError(result.value, needle.available, typedRow))
+    needle = nextNeedle(needle, { consumed: needle.available - remaining, produced: output, turned: Boolean(typedRow.turn) })
   }
 
   return errors.length > 0 ? err(errors) : ok(undefined)

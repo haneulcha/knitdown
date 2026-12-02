@@ -78,7 +78,7 @@ function parsePatternList(stream: TokenStream): Result<Pattern[], ParseError> {
     const token = peek(stream)
 
     // Stop conditions
-    if (token.kind === 'EOF' || token.kind === 'REPEAT_END' || token.kind === 'ROW') {
+    if (token.kind === 'EOF' || token.kind === 'REPEAT_END' || token.kind === 'ROW' || token.kind === 'TURN') {
       break
     }
 
@@ -157,12 +157,15 @@ function parseRow(stream: TokenStream): Result<Pattern, ParseError> {
   const stitchesResult = parsePatternList(stream)
   if (!stitchesResult.ok) return stitchesResult
 
-  return ok({
-    kind: 'row',
-    stitches: stitchesResult.value,
-    side: rowToken.side,
-    rowNumber: rowToken.number,
-  })
+  const row = { kind: 'row' as const, stitches: stitchesResult.value, side: rowToken.side, rowNumber: rowToken.number }
+  const turn = peek(stream)
+  if (turn.kind !== 'TURN') return ok(row)
+  advance(stream)
+  const after = peek(stream)
+  if (after.kind !== 'ROW' && after.kind !== 'EOF') {
+    return err({ message: 'a turn (w&t / turn) must end the row', token: after })
+  }
+  return ok({ ...row, turn: turn.method })
 }
 
 function parseBlock(stream: TokenStream): Result<{ rows: Pattern[]; castOn?: number }, ParseError> {

@@ -78,6 +78,14 @@ export function tokenizeWithSpans(input: string): Result<TokenSpan[], LexerError
       continue
     }
 
+    // Short-row turn at the end of a row: "w&t" or "turn"
+    const turnMatch = input.slice(pos).match(/^(w&t|turn)\b/)
+    if (turnMatch) {
+      tokens.push({ kind: 'TURN', method: turnMatch[1] === 'w&t' ? 'wrap' : 'plain' })
+      pos += turnMatch[0].length
+      continue
+    }
+
     // Colour letter after a stitch: "@B"
     const colorMatch = input.slice(pos).match(/^@([A-Z])/)
     if (colorMatch) {

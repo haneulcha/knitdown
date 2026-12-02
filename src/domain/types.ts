@@ -7,6 +7,9 @@ export type StitchKind =
 // A round is worked in the round, always from the right side.
 export type RowSide = 'RS' | 'WS' | 'round'
 
+// How a short row ends: wrap and turn (w&t) or a plain turn.
+export type TurnMethod = 'wrap' | 'plain'
+
 export type Stitch =
   | { readonly kind: Exclude<StitchKind, 'cable'> }
   | { readonly kind: 'cable'; readonly count: number; readonly direction: 'front' | 'back' }
@@ -16,7 +19,7 @@ export type Stitch =
 export type Pattern =
   | { readonly kind: 'stitch'; readonly value: Stitch; readonly color?: string }
   | { readonly kind: 'repeat'; readonly body: Pattern[]; readonly times: number }
-  | { readonly kind: 'row'; readonly stitches: Pattern[]; readonly side: RowSide; readonly rowNumber?: number }
+  | { readonly kind: 'row'; readonly stitches: Pattern[]; readonly side: RowSide; readonly rowNumber?: number; readonly turn?: TurnMethod }
   | { readonly kind: 'block'; readonly rows: Pattern[]; readonly castOn: number; readonly metadata?: PatternMetadata }
 
 // === Stitch Signature ===
@@ -65,6 +68,7 @@ export type Token =
   | { readonly kind: 'FIXED_STITCH'; readonly stitch: 'yo' | 'k2tog' | 'ssk' | 'kfb' | 'm1l' | 'm1r' | 'p2tog' | 'ssp' | 'sk2p' | 'mb' }
   | { readonly kind: 'CAST_ON'; readonly count: number }
   | { readonly kind: 'COLOR'; readonly color: string }
+  | { readonly kind: 'TURN'; readonly method: TurnMethod }
   | { readonly kind: 'CABLE'; readonly count: number; readonly direction: 'F' | 'B' }
   | { readonly kind: 'REPEAT_START' }
   | { readonly kind: 'REPEAT_END' }

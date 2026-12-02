@@ -2,6 +2,11 @@ import type { Pattern, Stitch } from '../domain/types.js'
 
 type Locale = 'ko' | 'en'
 
+const TURN_TEXT = {
+  short: { ko: { wrap: '감아 돌리기 (w&t)', plain: '돌리기' }, en: { wrap: 'w&t', plain: 'turn' } },
+  prose: { ko: { wrap: '감아서 돌립니다 (w&t).', plain: '돌립니다.' }, en: { wrap: 'Wrap and turn.', plain: 'Turn.' } },
+} as const
+
 function rowHeader(row: Pattern & { kind: 'row' }, locale: Locale, style: 'short' | 'prose'): string {
   const n = row.rowNumber ?? ''
   if (row.side === 'round') return locale === 'ko' && style === 'prose' ? `${n}단 (원형): ` : `Rnd ${n}: `
@@ -84,8 +89,9 @@ function renderPattern(pattern: Pattern, locale: Locale): string {
     }
 
     case 'row': {
-      const stitches = pattern.stitches.map(p => renderPattern(p, locale)).join(', ')
-      return rowHeader(pattern, locale, 'short') + stitches
+      const items = pattern.stitches.map(p => renderPattern(p, locale))
+      if (pattern.turn) items.push(TURN_TEXT.short[locale][pattern.turn])
+      return rowHeader(pattern, locale, 'short') + items.join(', ')
     }
 
     case 'block': {
@@ -206,7 +212,9 @@ function renderPatternProse(pattern: Pattern, locale: Locale): string {
     }
 
     case 'row': {
-      return rowHeader(pattern, locale, 'prose') + renderRowBodyProse(pattern.stitches, locale)
+      const body = renderRowBodyProse(pattern.stitches, locale)
+      const turn = pattern.turn ? ` ${TURN_TEXT.prose[locale][pattern.turn]}` : ''
+      return rowHeader(pattern, locale, 'prose') + body + turn
     }
 
     case 'block': {
