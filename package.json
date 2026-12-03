@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "web": "vite web",
-    "web:build": "vite build web"
+    "web:build": "vite build web",
+    "test:web": "node scripts/check-web.mjs"
   },
   "keywords": [],
   "author": "",

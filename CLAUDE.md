@@ -37,6 +37,7 @@ src/
   cli.ts                  — CLI 진입점 (validate, render, stats, help)
   index.ts                — Public API barrel export
 web/                      — 브라우저 에디터 (Vite, index.html + main.ts, 코어를 그대로 import)
+scripts/check-web.mjs     — 웹 에디터 E2E 점검 (Vite 서버 + headless Chrome, CDP로 조작)
 tests/                    — Vitest 테스트 (272개)
 examples/                 — 예제 .knit 파일 (리브 비니, 양말 뒤꿈치, 레이스 패널 등 실제 도안 포함)
 demo.ts                   — 전체 파이프라인 데모
@@ -69,6 +70,7 @@ npx tsx src/cli.ts help
 npm run web                   # 개발 서버
 npm run web:build             # 정적 빌드 (web/dist)
 npx tsc --noEmit -p web       # 웹 타입 체크
+npm run test:web              # 웹 에디터 브라우저 점검 (headless Chrome, scripts/check-web.mjs)
 ```
 
 ## 알려진 제약
