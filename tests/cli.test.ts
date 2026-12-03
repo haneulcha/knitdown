@@ -97,7 +97,7 @@ describe('CLI', () => {
     it('shows help text', () => {
       const { stdout, exitCode } = run('help')
       expect(exitCode).toBe(0)
-      expect(stdout).toContain('knitt')
+      expect(stdout).toContain('knitdown')
       expect(stdout).toContain('validate')
       expect(stdout).toContain('render')
       expect(stdout).toContain('stats')

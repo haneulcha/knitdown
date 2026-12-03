@@ -159,8 +159,8 @@ function update(): void {
 
   // The SVG only contains renderer-generated markup and numbers, never pattern text.
   const svgMarkup = renderSvg(block, style.value as ChartStyle)
-  lastChart = { svg: svgMarkup, name: block.metadata?.name || 'knitt-chart' }
-  document.title = block.metadata?.name ? `${block.metadata.name} · Knitt` : 'Knitt Editor'
+  lastChart = { svg: svgMarkup, name: block.metadata?.name || 'knitdown-chart' }
+  document.title = block.metadata?.name ? `${block.metadata.name} · Knitdown` : 'Knitdown Editor'
   document.querySelector('#print-title')!.textContent = block.metadata?.name ?? ''
   download.disabled = false
   chart.innerHTML = svgMarkup

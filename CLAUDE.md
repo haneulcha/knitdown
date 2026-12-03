@@ -1,4 +1,4 @@
-# Knitt — Knitting Pattern DSL
+# Knitdown — Knitting Pattern DSL
 
 뜨개질 패턴 표기법을 위한 DSL. 텍스트 패턴을 파싱하여 AST로 변환하고, 코 수 일관성을 검증하며, 다양한 형식으로 렌더링한다.
 
@@ -81,4 +81,4 @@ npm run test:web              # 웹 에디터 브라우저 점검 (headless Chro
 
 ## GitHub
 
-https://github.com/haneulcha/knitt
+https://github.com/haneulcha/knitdown

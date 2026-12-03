@@ -1,12 +1,14 @@
-# Knitt
+# Knitdown
+
+Markdown처럼, 뜨개질 도안을 텍스트로 쓰면 차트·줄글·편물 미리보기로 바꿔 주는 도구입니다.
 
 뜨개질 패턴을 위한 DSL(Domain-Specific Language). 텍스트로 작성한 뜨개질 패턴을 파싱하고, 코 수 일관성을 검증하며, 다양한 형식으로 변환합니다.
 
 ## 설치
 
 ```bash
-git clone https://github.com/haneulcha/knitt.git
-cd knitt
+git clone https://github.com/haneulcha/knitdown.git
+cd knitdown
 npm install
 ```
 

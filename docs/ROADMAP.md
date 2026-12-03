@@ -1,4 +1,4 @@
-# Knitt Roadmap
+# Knitdown Roadmap
 
 뜨개질 패턴 DSL을 **개인 도구 → 웹 서비스 → 시뮬레이터**로 발전시키기 위한 로드맵.
 
@@ -31,9 +31,9 @@
 - [x] 패턴 파일 포맷 정의 (`.knit` 확장자, 메타데이터 헤더)
 
 ### CLI
-- [x] `knitt validate <file>` — 패턴 검증
-- [x] `knitt render <file> --format chart|text|prose|jis` — 포맷 변환
-- [x] `knitt stats <file>` — 통계 출력
+- [x] `knitdown validate <file>` — 패턴 검증
+- [x] `knitdown render <file> --format chart|text|prose|jis` — 포맷 변환
+- [x] `knitdown stats <file>` — 통계 출력
 
 ---
 

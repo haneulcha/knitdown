@@ -45,13 +45,13 @@ function loadAndParse(file: string) {
 }
 
 function printHelp(): void {
-  console.log(`knitt — 뜨개질 패턴 DSL 도구
+  console.log(`knitdown — 뜨개질 패턴 DSL 도구
 
 사용법:
-  knitt validate <file> [--en]                    패턴 검증
-  knitt render <file> [--format <fmt>] [--out <file>] [--en]  렌더링
-  knitt stats <file> [--en]                       통계
-  knitt help                                      도움말
+  knitdown validate <file> [--en]                    패턴 검증
+  knitdown render <file> [--format <fmt>] [--out <file>] [--en]  렌더링
+  knitdown stats <file> [--en]                       통계
+  knitdown help                                      도움말
 
 렌더링 포맷 (--format):
   text    약어 텍스트 (기본)
@@ -182,7 +182,7 @@ switch (command) {
 
   case 'validate':
     if (!file) {
-      console.error('Usage: knitt validate <file>')
+      console.error('Usage: knitdown validate <file>')
       process.exit(1)
     }
     cmdValidate(file, locale)
@@ -190,7 +190,7 @@ switch (command) {
 
   case 'render':
     if (!file) {
-      console.error('Usage: knitt render <file> [--format text|prose|chart|jis|fabric] [--out <file>]')
+      console.error('Usage: knitdown render <file> [--format text|prose|chart|jis|fabric] [--out <file>]')
       process.exit(1)
     }
     cmdRender(file, flags, locale)
@@ -198,7 +198,7 @@ switch (command) {
 
   case 'stats':
     if (!file) {
-      console.error('Usage: knitt stats <file>')
+      console.error('Usage: knitdown stats <file>')
       process.exit(1)
     }
     cmdStats(file, locale)

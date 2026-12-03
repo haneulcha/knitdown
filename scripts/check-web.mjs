@@ -13,7 +13,7 @@ if (!existsSync(CHROME)) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const work = mkdtempSync(join(tmpdir(), 'knitt-web-'))
+const work = mkdtempSync(join(tmpdir(), 'knitdown-web-'))
 const downloads = join(work, 'downloads')
 
 const server = await createServer({ root: 'web', logLevel: 'silent', server: { port: 0 } })

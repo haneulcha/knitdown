@@ -1,5 +1,5 @@
 {
-  "name": "knitt",
+  "name": "knitdown",
   "version": "1.0.0",
   "type": "module",
   "main": "index.js",
@@ -7,7 +7,7 @@
     "doc": "docs"
   },
   "bin": {
-    "knitt": "dist/cli.js"
+    "knitdown": "dist/cli.js"
   },
   "scripts": {
     "build": "tsc",
